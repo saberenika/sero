@@ -1,0 +1,43 @@
+[package]
+name = "engine-rs"
+version = "0.1.0"
+edition = "2024"
+description = "sero engine, Rust port of engine/ (axum, ONNX Vanguard detector, humanizer, source checks)"
+license = "MIT"
+
+[dependencies]
+aho-corasick = "1.1"
+axum = { version = "0.8", features = ["multipart", "macros"] }
+blake2b_simd = "1"
+ort = { version = "2.0.0-rc.15", default-features = false, features = ["std", "download-binaries", "tls-rustls"] }
+pdf-extract = "0.12"
+quick-xml = "0.43"
+regex = "1"
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "json", "stream"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+subtle = "2.6"
+thiserror = "2"
+tokenizers = { version = "1.0", default-features = false, features = ["bpe", "unigram", "normalizers", "regex", "serialize", "parallelism", "convert"] }
+tokio = { version = "1.55", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+unicode-normalization = "0.1"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+strip = true
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+indexing_slicing = "deny"
+pedantic = "warn"
+module_name_repetitions = "allow"

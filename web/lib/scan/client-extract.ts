@@ -51,10 +51,22 @@ async function extractPdf(file: File): Promise<ExtractResult | null> {
       const page = await doc.getPage(i);
       const content = await page.getTextContent();
       let pageText = "";
+      let endsWithSpace = true;
       for (const item of content.items as Array<{ str?: string; hasEOL?: boolean }>) {
         if (typeof item.str !== "string") continue;
-        pageText += item.str;
-        if (item.hasEOL) pageText += "\n";
+        const piece = item.str;
+        if (piece) {
+          // pdf.js can split one line into items with no space between them ("cobalt" + "best way"): put a space back
+          // when neither side has one and the previous item does not end like a break ("-", "/").
+          const startsPunct = /^[,.;:!?)\]}"'’%]/.test(piece);
+          if (!endsWithSpace && !/^\s/.test(piece) && !startsPunct && !/[-–—/]$/.test(pageText)) pageText += " ";
+          pageText += piece;
+          endsWithSpace = /\s$/.test(piece);
+        }
+        if (item.hasEOL) {
+          pageText += "\n";
+          endsWithSpace = true;
+        }
       }
       pageText = pageText.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
       if (!pageText) continue;

@@ -30,7 +30,7 @@ function ToolbarBtn({ label, onClick, disabled, children }: { label: string; onC
       aria-label={label}
       onClick={onClick}
       disabled={disabled}
-      className={cn("flex items-center rounded-lg p-2 text-ink transition-colors focus-ring", disabled ? "cursor-not-allowed opacity-40" : "hover:bg-black/5")}
+      className={cn("flex items-center rounded-[11px] p-2 text-ink transition-colors focus-ring", disabled ? "cursor-not-allowed opacity-40" : "hover:bg-sand-dark")}
     >
       {children}
     </button>
@@ -198,7 +198,7 @@ export function NewScanEditor() {
   };
 
   const short = chars < MIN_CHARS;
-  const pill = "pointer-events-auto inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[14px] font-medium leading-5 transition-colors focus-ring";
+  const pill = "pointer-events-auto inline-flex h-8 items-center gap-1.5 rounded-[11px] px-[13px] text-label-md transition-[transform] duration-150 active:scale-[0.97] focus-ring";
 
   return (
     <div className="relative flex h-full min-h-0 max-sm:flex-col max-sm:overflow-y-auto sm:flex-row" data-testid="new-scan-editor">
@@ -214,13 +214,16 @@ export function NewScanEditor() {
           setDrag(false);
           void loadFiles(Array.from(e.dataTransfer.files));
         }}
-        className="relative z-20 flex min-h-[520px] min-w-0 flex-1 flex-col bg-white/60 sm:min-h-0 sm:border-r sm:border-gray-100"
+        className="relative z-20 flex min-h-[520px] min-w-0 flex-1 flex-col bg-paper sm:min-h-0 sm:border-r sm:border-[var(--c-line)]"
       >
         <button
           type="button"
           aria-label={panelOpen ? "Collapse scan panel" : "Expand scan panel"}
+          aria-expanded={panelOpen}
+          data-testid="scan-panel-toggle"
+          title={panelOpen ? "collapse the scan panel" : "expand the scan panel"}
           onClick={() => setPanelOpen((v) => !v)}
-          className="absolute right-0 top-1/2 z-[70] hidden size-9 -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full bg-white text-gray-400 shadow-depth2 ring-1 ring-inset ring-black/5 hover:shadow-depth3 focus-ring sm:flex"
+          className="absolute right-0 top-1/2 z-[70] hidden size-8 -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-[11px] bg-paper text-muted ring-1 ring-inset ring-[var(--c-line)] transition-[transform] active:scale-95 hover:text-ink focus-ring sm:flex"
         >
           {panelOpen ? <ChevronsRight className="size-4" /> : <ChevronsLeft className="size-4" />}
         </button>
@@ -242,7 +245,7 @@ export function NewScanEditor() {
               }}
               placeholder="Type here, or paste your text"
               spellCheck
-              className="mx-auto block h-full min-h-[260px] w-full max-w-[740px] resize-none bg-transparent px-6 pb-4 pt-8 text-[14px] leading-7 text-ink outline-none placeholder:text-gray-300 lg:pt-12 xl:pt-16"
+              className="mx-auto block h-full min-h-[260px] w-full max-w-[740px] resize-none bg-transparent px-6 pb-4 pt-8 text-body-md leading-7 text-ink outline-none placeholder:text-muted lg:pt-12 xl:pt-16"
             />
           </div>
         </div>
@@ -250,15 +253,15 @@ export function NewScanEditor() {
         <div className="relative shrink-0 px-6 pb-20 pt-2 sm:pb-[52px]">
           <div
             className={cn(
-              "flex flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-lg border border-dashed px-4 py-6 transition-colors",
-              drag ? "border-blue-400 bg-blue-75" : "border-blue-200 bg-blue-50",
+              "flex flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-[18px] border border-dashed px-4 py-5 transition-colors",
+              drag ? "border-[var(--c-blue)] bg-blue-75" : "border-[var(--c-line)] bg-sand",
             )}
             data-testid="drop-zone"
           >
             <span className="text-nowrap text-[14px] leading-5 text-ink">
               <span className="font-medium">Drag and drop</span> or
             </span>
-            <button type="button" onClick={() => fileIn.current?.click()} disabled={uploading} className={cn(pill, "bg-blue-100 text-blue-600 ring-1 ring-inset ring-blue-100 hover:bg-blue-200")}>
+            <button type="button" onClick={() => fileIn.current?.click()} disabled={uploading} className={cn(pill, "bg-paper text-ink ring-1 ring-inset ring-[var(--c-line)] hover:bg-sand-dark")}>
               {uploading ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />} Upload files
             </button>
             <input
@@ -273,18 +276,18 @@ export function NewScanEditor() {
                 e.target.value = "";
               }}
             />
-            <Link href="/live-detection" data-testid="scan-page-live-detection-button" className={cn(pill, "text-gray-500 ring-1 ring-inset ring-black/20 hover:bg-black/5")}>
-              <Radio className="size-4 text-red-500" /> Live Detection
+            <Link href="/live-detection" data-testid="scan-page-live-detection-button" className={cn(pill, "text-muted ring-1 ring-inset ring-[var(--c-line)] hover:bg-sand-dark hover:text-ink")}>
+              <Radio className="size-4 text-red-500" strokeWidth={1.5} /> live detection
             </Link>
           </div>
         </div>
 
-        <div className="pointer-events-none absolute bottom-[57px] left-1/2 z-50 hidden -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full bg-white/80 px-2.5 py-1 backdrop-blur-sm sm:flex" data-testid="char-count">
+        <div className="pointer-events-none absolute bottom-[57px] left-1/2 z-50 hidden -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-[11px] bg-paper/90 px-2.5 py-1 backdrop-blur-sm sm:flex" data-testid="char-count">
           {short && <span className="text-[14px] font-medium leading-5 text-muted">Enter at least 250 characters to scan</span>}
-          <span className="rounded-full bg-gray-50 px-3 py-1 text-[12px] leading-4 text-muted">{fmtNum(chars)} characters</span>
+          <span className="rounded-[5px] bg-sand px-2 py-0.5 text-body-sm text-muted">{fmtNum(chars)} characters</span>
         </div>
 
-        <div className="z-50 flex h-[45px] w-full shrink-0 items-center justify-between border-t border-gray-100 bg-gray-50/60 px-5 md:px-8">
+        <div className="z-50 flex h-11 w-full shrink-0 items-center justify-between border-t border-[var(--c-line)] bg-sand px-5 md:px-8">
           <div className="flex items-center">
             <ToolbarBtn
               label="Copy"
@@ -295,7 +298,7 @@ export function NewScanEditor() {
             >
               <Copy className="size-5" strokeWidth={1.5} />
             </ToolbarBtn>
-            <span className="mx-1 hidden h-6 w-px self-center bg-gray-100 md:block" />
+            <span className="mx-1 hidden h-5 w-px self-center bg-[var(--c-line)] md:block" />
             <div className="hidden items-center md:flex">
               <ToolbarBtn label="Undo" onClick={undo} disabled={!hist.past.length}>
                 <Undo2 className="size-5" strokeWidth={1.5} />
@@ -306,10 +309,10 @@ export function NewScanEditor() {
             </div>
           </div>
           <div className="flex items-center">
-            <button type="button" onClick={proofread} className="flex items-center gap-1 px-2 py-2 text-[14px] font-medium text-green-500 transition-colors hover:text-green-600 focus-ring">
+            <button type="button" onClick={proofread} className="flex items-center gap-1.5 rounded-[11px] px-2.5 py-1.5 text-label-md text-human-700 hover:bg-sand-dark focus-ring">
               <SpellCheck className="size-5" strokeWidth={1.5} /> Proofread
             </button>
-            <span className="mx-1 h-6 w-px bg-gray-100" />
+            <span className="mx-1 h-5 w-px bg-[var(--c-line)]" />
             <div className="py-1">
               <Tooltip content="Watch your writing replay" width={200}>
                 <Link href="/replay" aria-label="Watch your writing replay" className="flex rounded-lg p-2 text-ink hover:bg-black/5 focus-ring">
@@ -321,7 +324,7 @@ export function NewScanEditor() {
         </div>
       </section>
 
-      <aside className={cn("relative shrink-0 transition-[width] duration-300 ease-in-out max-sm:w-full sm:h-full", panelOpen ? "sm:w-[300px] md:w-[364px]" : "sm:w-0 sm:overflow-hidden")}>
+      <aside data-testid="scan-panel" className={cn("relative shrink-0 border-l border-[var(--c-line)] bg-paper transition-[width] duration-300 ease-in-out max-sm:w-full sm:h-full", panelOpen ? "sm:w-[300px] md:w-[364px]" : "sm:w-0 sm:overflow-hidden sm:border-l-0")}>
         <div className="h-full min-h-[560px] w-full sm:min-h-0 md:w-[364px] sm:w-[300px]">
           <ScanPanel selected={selected} onToggle={toggle} available={available} words={words} scanning={scanning} progress={progress} error={error} onScan={() => void onScan()} batchLabel={batchLabel} />
         </div>

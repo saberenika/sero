@@ -2,6 +2,7 @@
 // Next.js proxy at /api/engine/<path> (never to the engine port directly).
 
 import { handlePublikError, isHostedClient, requireSignIn, SIGN_IN_MESSAGE } from "@/lib/publik/client";
+import { HOSTED_UPLOAD_LIMIT_BYTES, canExtractInBrowser, extractInBrowser } from "./client-extract";
 import {
   EngineError,
   type DetectResult,
@@ -32,6 +33,15 @@ async function parse<T>(res: Response, method = "GET"): Promise<T> {
   if (!res.ok) {
     const err = body?.error;
     reportEngineError(res.status, err, method);
+    // Vercel answers 413 with plain text (FUNCTION_PAYLOAD_TOO_LARGE) before the sero proxy runs: a file above the
+    // 4.5 MB request limit. Say so in words a person can act on.
+    if (res.status === 413 && !err) {
+      throw new EngineError(
+        413,
+        "file_too_large",
+        "This file is too large to upload through this page (the limit is about 4.5 MB). Browsers read PDFs and text files directly, so a PDF still fails only if it could not be read here.",
+      );
+    }
     throw new EngineError(
       res.status,
       err?.code || "http_" + res.status,
@@ -74,7 +84,28 @@ export function detect(text: string, signal?: AbortSignal): Promise<DetectResult
   return engineFetch<DetectResult>("detect", { method: "POST", json: { text }, signal });
 }
 
-export function extract(file: File, signal?: AbortSignal): Promise<ExtractResult> {
+export async function extract(file: File, signal?: AbortSignal): Promise<ExtractResult> {
+  // PDFs and plain text are read in the browser first: files above Vercel's 4.5 MB request limit never pass through
+  // the hosted proxy, and smaller ones skip the upload. Files the browser cannot read (DOCX) go to the engine.
+  if (canExtractInBrowser(file)) {
+    let local: ExtractResult | null = null;
+    let localError: unknown = null;
+    try {
+      local = await extractInBrowser(file);
+    } catch (e) {
+      localError = e;
+    }
+    if (local && local.text.trim()) return local;
+    if (file.size > HOSTED_UPLOAD_LIMIT_BYTES) {
+      if (localError) throw new EngineError(413, "extraction_failed", "sero could not read this file in the browser.");
+      throw new EngineError(
+        413,
+        "empty_document",
+        "No text found in this file. Scanned PDFs without a text layer are not supported.",
+      );
+    }
+    // Small file the browser got nothing from: let the engine try (it may read a text layer pdf.js misses).
+  }
   const fd = new FormData();
   fd.append("file", file, file.name);
   return engineFetch<ExtractResult>("extract", { method: "POST", body: fd, signal });
@@ -118,7 +149,7 @@ export function errorMessage(e: unknown): string {
       case "unsupported_file_type":
         return "This file type is not supported. Use .txt, .md, .pdf or .docx.";
       case "file_too_large":
-        return "This file is larger than 15 MB.";
+        return e.message && !/^The engine answered/.test(e.message) ? e.message : "This file is too large to upload.";
       case "empty_document":
         return "No text found in this file. Scanned PDFs without a text layer are not supported.";
       case "extraction_failed":

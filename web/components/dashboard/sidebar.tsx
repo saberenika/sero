@@ -14,33 +14,33 @@ function RailItem({ href, label, icon, active, onClick, tid, hint }: { href?: st
     <>
       <span
         className={cn(
-          "relative flex size-11 items-center justify-center rounded-[17.6px] transition-colors",
-          active ? "bg-sky-100 text-[#3A73B8]" : "text-ink group-hover:bg-black/5",
+          "relative flex size-10 items-center justify-center rounded-[11px] transition-colors",
+          active ? "bg-ink text-white" : "text-muted group-hover:bg-sand group-hover:text-ink",
         )}
       >
         {icon}
       </span>
-      <span className={cn("text-[11px] leading-4 group-hover:font-semibold", active ? "font-semibold text-[#3A73B8]" : "text-ink")}>{label}</span>
+      <span className={cn("text-label-xs leading-4", active ? "font-medium text-ink" : "text-muted group-hover:text-ink")}>{label}</span>
     </>
   );
-  const cls = "group flex w-[72px] flex-col items-center gap-1 pb-2 pt-1 text-center focus-ring rounded-xl";
+  const cls = "group flex w-[72px] flex-col items-center gap-1 pb-2 pt-1 text-center rounded-[11px] focus-ring";
   return href ? (
     <Link href={href} className={cls} data-testid={tid} aria-current={active ? "page" : undefined} onClick={onClick} title={hint}>
       {inner}
     </Link>
   ) : (
-    <button type="button" className={cls} data-testid={tid} onClick={onClick}>
+    <button type="button" className={cls} data-testid={tid} onClick={onClick} aria-expanded={undefined}>
       {inner}
     </button>
   );
 }
 
 const MORE: { href: string; label: string; text: string; icon: ReactNode }[] = [
-  { href: "/dashboard/settings/usage", label: "Usage", text: "Words and scans this month", icon: <BarChart3 className="size-4" /> },
-  { href: "/developers", label: "API", text: "Call the detector from code", icon: <Code2 className="size-4" /> },
-  { href: "/how-it-works", label: "How it works", text: "See the detector at work", icon: <BookOpen className="size-4" /> },
-  { href: "/faq", label: "Help center", text: "Questions and answers", icon: <HelpCircle className="size-4" /> },
-  { href: BUG_REPORT_URL, label: "Report a bug", text: "Opens the bug report form of publik", icon: <Mail className="size-4" /> },
+  { href: "/dashboard/settings/usage", label: "usage", text: "words and scans this month", icon: <BarChart3 className="size-4" /> },
+  { href: "/developers", label: "api", text: "call the detector from code", icon: <Code2 className="size-4" /> },
+  { href: "/how-it-works", label: "how it works", text: "see the detector at work", icon: <BookOpen className="size-4" /> },
+  { href: "/faq", label: "help center", text: "questions and answers", icon: <HelpCircle className="size-4" /> },
+  { href: BUG_REPORT_URL, label: "report a bug", text: "opens the bug report form", icon: <Mail className="size-4" /> },
 ];
 
 export function Sidebar() {
@@ -58,6 +58,7 @@ export function Sidebar() {
   const isNew = path === "/dashboard";
   const isScans = path.startsWith("/dashboard/scans");
   const isSettings = path.startsWith("/dashboard/settings");
+  // On a narrow screen the rail opens over the page and folds again after a choice; on desktop it stays.
   const close = () => typeof window !== "undefined" && window.innerWidth < 640 && setRailOpen(false);
 
   return (
@@ -68,46 +69,46 @@ export function Sidebar() {
         aria-hidden={!railOpen}
         inert={!railOpen}
         className={cn(
-          "z-40 h-svh shrink-0 overflow-hidden bg-white/40 shadow-[inset_-1px_0_0_0_var(--c-elevated)] transition-[width] duration-300 ease-in-out",
+          "z-40 h-svh shrink-0 overflow-hidden bg-paper shadow-[inset_-1px_0_0_0_var(--c-line)] transition-[width] duration-300 ease-in-out",
           "max-sm:fixed max-sm:left-0 max-sm:top-0 max-sm:bg-paper sm:sticky sm:top-0",
           railOpen ? "w-[72px]" : "w-0",
         )}
       >
         <div className="flex h-full w-[72px] flex-col items-center gap-1 overflow-y-auto py-1 scrollbar-none sm:gap-2">
-          <Link href="/" aria-label="sero home" className="flex h-16 w-[72px] items-center justify-center">
-            <span className="flex rounded-[20px] p-3 transition-colors hover:bg-black/5">
-              <SeroMark className="size-8" />
+          <Link href="/" aria-label="sero home" className="flex h-14 w-[72px] items-center justify-center">
+            <span className="flex rounded-[11px] p-2.5 transition-colors hover:bg-sand">
+              <SeroMark className="h-4" />
             </span>
           </Link>
-          <div className="flex w-[60px] flex-col items-center gap-1 rounded-[32px] bg-sand px-[2px] py-3 sm:gap-2">
-            <Link href="/dashboard" data-testid="sidebar-new-scan-button" onClick={close} className="group flex w-[72px] flex-col items-center gap-2 py-2 text-center focus-ring rounded-xl">
-              <span className="flex size-8 items-center justify-center rounded-full bg-[linear-gradient(225deg,#70b396,var(--color-blue-500),#928ac5)] text-white shadow-depth2 transition-shadow group-hover:shadow-depth3">
-                <Plus className="size-4" strokeWidth={2.25} />
+          <div className="flex w-[60px] flex-col items-center gap-1 rounded-[18px] bg-sand px-[2px] py-3 ring-1 ring-inset ring-[var(--c-stroke)] sm:gap-2">
+            <Link href="/dashboard" data-testid="sidebar-new-scan-button" onClick={close} className="group flex w-[72px] flex-col items-center gap-2 py-2 text-center rounded-[11px] focus-ring">
+              <span className={cn("flex size-9 items-center justify-center rounded-[11px] transition-[transform] active:scale-95", isNew ? "bg-ink text-white" : "bg-ink text-white")}>
+                <Plus className="size-4" strokeWidth={1.75} />
               </span>
-              <span className={cn("text-[11px] leading-4 text-ink group-hover:font-semibold", isNew && "font-semibold")}>New Scan</span>
+              <span className={cn("text-label-xs leading-4 text-ink", isNew ? "font-medium" : "")}>new scan</span>
             </Link>
-            <Link href="/expert-feedback" data-testid="sidebar-custom-scan-button" className="group flex w-[72px] flex-col items-center gap-2 py-2 text-center focus-ring rounded-xl">
-              <span className="flex size-8 items-center justify-center rounded-full bg-white/60 text-ink ring-1 ring-inset ring-black/20 transition-colors group-hover:bg-black/5">
-                <Sparkles className="size-4" />
+            <Link href="/expert-feedback" data-testid="sidebar-custom-scan-button" className="group flex w-[72px] flex-col items-center gap-2 py-2 text-center rounded-[11px] focus-ring">
+              <span className="flex size-9 items-center justify-center rounded-[11px] bg-paper text-ink ring-1 ring-inset ring-[var(--c-line)] transition-colors group-hover:bg-sand-dark">
+                <Sparkles className="size-4" strokeWidth={1.5} />
               </span>
-              <span className="w-min text-[11px] leading-4 text-ink group-hover:font-semibold">Custom Review</span>
+              <span className="w-min text-label-xs leading-4 text-ink">custom review</span>
             </Link>
           </div>
           <nav aria-label="Navigation sidebar" className="flex w-full flex-1 flex-col">
             <ul className="flex flex-1 flex-col items-center gap-1 sm:gap-2">
               <li>
-                <RailItem href="/dashboard/scans" label="Scans" icon={<FolderOpen className="size-5" strokeWidth={1.75} />} active={isScans} onClick={close} />
+                <RailItem href="/dashboard/scans" label="scans" tid="sidebar-scans-button" icon={<FolderOpen className="size-5" strokeWidth={1.5} />} active={isScans} onClick={close} />
               </li>
               <li className="relative" ref={moreRef}>
-                <RailItem label="More" icon={<MoreHorizontal className="size-5" />} onClick={() => setMore((v) => !v)} />
+                <RailItem label="more" tid="sidebar-more-button" icon={<MoreHorizontal className="size-5" strokeWidth={1.5} />} onClick={() => setMore((v) => !v)} />
                 {more && (
-                  <div role="menu" className="fixed left-[76px] z-50 mt-[-64px] w-[260px] rounded-xl border border-line bg-white p-2 shadow-depth4">
+                  <div role="menu" className="fixed left-[76px] z-50 mt-[-64px] w-[260px] rounded-[18px] bg-sand p-2 shadow-popover ring-1 ring-inset ring-[var(--c-popup-stroke)]">
                     {MORE.map((m) => (
-                      <Link key={m.href} href={m.href} role="menuitem" onClick={() => setMore(false)} className="flex items-start gap-3 rounded-lg px-3 py-2 hover:bg-gray-50">
+                      <Link key={m.href} href={m.href} role="menuitem" onClick={() => setMore(false)} className="flex items-start gap-3 rounded-[11px] px-3 py-2 hover:bg-sand-dark focus-ring">
                         <span className="mt-0.5 text-muted">{m.icon}</span>
                         <span>
-                          <span className="block text-[14px] font-medium leading-5 text-ink">{m.label}</span>
-                          <span className="block text-[12px] leading-4 text-muted">{m.text}</span>
+                          <span className="block text-label-md text-ink">{m.label}</span>
+                          <span className="block text-body-sm text-muted">{m.text}</span>
                         </span>
                       </Link>
                     ))}
@@ -115,10 +116,10 @@ export function Sidebar() {
                 )}
               </li>
               <li className="sm:mt-auto">
-                <RailItem href={BUG_REPORT_URL} label="Report a bug" hint="Opens the bug report form of publik" tid="sidebar-feedback-button" icon={<MessageSquare className="size-5" strokeWidth={1.75} />} />
+                <RailItem href={BUG_REPORT_URL} label="report a bug" hint="opens the bug report form" tid="sidebar-feedback-button" icon={<MessageSquare className="size-5" strokeWidth={1.5} />} />
               </li>
               <li className="sm:mb-4">
-                <RailItem href="/dashboard/settings/account" label="Settings" icon={<Settings className="size-5" strokeWidth={1.75} />} active={isSettings} onClick={close} />
+                <RailItem href="/dashboard/settings/account" label="settings" tid="sidebar-settings-button" icon={<Settings className="size-5" strokeWidth={1.5} />} active={isSettings} onClick={close} />
               </li>
             </ul>
           </nav>

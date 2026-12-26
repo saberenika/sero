@@ -1,19 +1,29 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 /**
  * Theme switch (cobalt design system): one attribute on <html> flips every token.
  * Saved choice -> OS preference -> light, applied before first paint in app/layout.tsx.
- * The choice lives in localStorage["theme"].
+ * The choice lives in localStorage["theme"]. The current theme is read from the attribute itself
+ * (useSyncExternalStore), so a change made anywhere on the page updates every switch.
  */
+function subscribe(onChange: () => void) {
+  const mo = new MutationObserver(onChange);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  window.addEventListener("storage", onChange);
+  return () => {
+    mo.disconnect();
+    window.removeEventListener("storage", onChange);
+  };
+}
+const snapshot = () => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+const serverSnapshot = () => "light";
+
 export function ThemeToggle({ className }: { className?: string }) {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-  useEffect(() => {
-    setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
-  }, []);
+  const theme = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
   const next = theme === "dark" ? "light" : "dark";
   const flip = () => {
     document.documentElement.dataset.theme = next;
@@ -22,7 +32,6 @@ export function ThemeToggle({ className }: { className?: string }) {
     } catch {
       /* storage blocked: the choice lasts for this page */
     }
-    setTheme(next);
   };
   return (
     <button
@@ -32,7 +41,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       title={`switch to ${next} theme`}
       data-testid="theme-toggle"
       className={cn(
-        "inline-flex size-9 items-center justify-center rounded-[11px] text-ink transition-transform active:scale-95 hover:bg-black/5 focus-ring dark:hover:bg-white/10",
+        "inline-flex size-9 items-center justify-center rounded-[11px] text-ink transition-[transform] duration-150 active:scale-95 hover:bg-sand-dark focus-ring",
         className,
       )}
     >

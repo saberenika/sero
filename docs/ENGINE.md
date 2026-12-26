@@ -59,6 +59,8 @@ All errors use one shape: `{"error": {"code": "...", "message": "...", "details"
 | `GET /v1/health` | service state: model loaded or not, device, version, limits, feature routers (loaded and broken) |
 | `POST /v1/detect` | one text: document verdict, sentences, paragraphs, writing statistics |
 | `POST /v1/detect/batch` | up to 20 texts, processed one after another; one result or error per item |
+| `POST /v1/detect/jobs` | start a long scan in the background; answers `{job_id, status, poll_after}` at once |
+| `GET /v1/detect/jobs/{id}` | poll a long scan: `{status: "running" \| "done" \| "error", result?, error?}` |
 | `POST /v1/extract` | multipart `file` (.txt, .md, .pdf, .docx) to text with page or paragraph offsets |
 | `GET /v1/examples` | six example texts for the scanner chips |
 | `GET /v1/calibration` | thresholds and benchmark rates behind the verdicts (for an "about the detector" page) |
@@ -215,6 +217,21 @@ processed one after another. Each result has `index`, `id`, `ok`, and `result` (
    "error": {"code": "text_too_short", "message": "Text needs at least 250 characters and 40 words.",
              "details": {"chars": 19, "words": 4, "min_chars": 250, "min_words": 40}}}]}
 ```
+
+## POST /v1/detect/jobs and GET /v1/detect/jobs/{id}
+
+A scan of a long text takes minutes on a small CPU host, while the tunnel in front of a self-hosted engine cuts one
+request off after 100 s (Cloudflare 524) and the web proxy after 300 s. The job routes split that wait into short
+requests:
+
+1. `POST /v1/detect/jobs` with the same body as `/v1/detect` (`{text, options}`). The text limits are checked at
+   once (`422 text_too_short`, `413 text_too_long`). The answer is `{"job_id": "...", "status": "running",
+   "poll_after": 2}`.
+2. `GET /v1/detect/jobs/{job_id}` every couple of seconds. While the scan runs: `{"status": "running",
+   "poll_after": 2}`. When it ends: `{"status": "done", "poll_after": 2, "result": <the /v1/detect answer>}`, or
+   `{"status": "error", "poll_after": 2, "error": {code, message, details}}`.
+3. A finished job is kept for 30 minutes. Unknown or expired ids answer `404 job_not_found`. At most 4 jobs run
+   at once (`503 too_many_scans` beyond that). `POST /v1/detect/jobs` is not implemented in `engine-rs/` yet.
 
 ## POST /v1/extract
 

@@ -8,15 +8,10 @@ export const REPO_URL = "https://github.com/saberenika/sero";
 /** publik's bug report form, with sero selected. sero has no contact form of its own. */
 export const BUG_REPORT_URL = "https://publikhq.com/report?app=sero";
 
-export const TOP_LINKS = [
-  { label: "The repo", href: REPO_URL },
-  { label: "The creator", href: PUBLIK_URL },
-];
+export const TOP_LINKS = [{ label: "The repo", href: REPO_URL }];
 
 // sero has no accounts: one button opens the app (the dashboard).
 export const ACCOUNT_LINKS = {
-  bugReport: { label: "Report a bug", href: BUG_REPORT_URL },
-  audience: { label: "For educators", href: "/educators" },
   openApp: { label: "Open the app", href: "/dashboard" },
 };
 
@@ -35,7 +30,6 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       { label: "Writing Replay", href: "/authorship" },
       { label: "Expert Feedback", href: "/expert-feedback" },
       { label: "Grammar Check", href: "/grammar-check" },
-      { label: "Browser Extension (planned)", href: "/chrome-extension" },
       { label: "AI Vision", href: "/ai-vision" },
       { label: "Live Detection", href: "/live-detection" },
     ],
@@ -44,21 +38,15 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     title: "Resources",
     links: [
       { label: "Free and open source", href: "/pricing" },
-      { label: "For Educators", href: "/educators" },
-      { label: "For Students", href: "/students" },
       { label: "Benchmark Results", href: "/research" },
       { label: "How it Works", href: "/how-it-works" },
       { label: "Developers", href: "/developers" },
-      { label: "For Writers", href: "/writers" },
-      { label: "For Recruiters", href: "/recruiters" },
       { label: "AI Vocabulary", href: "/ai-vocabulary" },
     ],
   },
   {
-    title: "Company",
+    title: "The app",
     links: [
-      { label: "The creator", href: PUBLIK_URL },
-      { label: "Integrations", href: "/integrations" },
       { label: "Dashboard", href: "/dashboard" },
       { label: "Writing Report", href: "/writing-report" },
       { label: "Replays", href: "/replay" },
@@ -68,7 +56,6 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     title: "Help",
     links: [
       { label: "FAQ", href: "/faq" },
-      { label: "Report a bug", href: BUG_REPORT_URL },
       { label: "Privacy Policy", href: "/privacy-policy" },
       { label: "Cookie Policy", href: "/cookie-policy" },
       { label: "Terms of Use", href: "/terms-of-use" },

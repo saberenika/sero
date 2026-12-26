@@ -61,15 +61,6 @@ export function SiteHeader() {
           </div>
 
           <div className="hidden items-center gap-2 xl:flex">
-            <NavLink href={ACCOUNT_LINKS.bugReport.href} className={buttonClass("ghost", "sm", dark ? "text-white! hover:bg-white/10!" : undefined)}>
-              {ACCOUNT_LINKS.bugReport.label}
-            </NavLink>
-            <Link
-              href={ACCOUNT_LINKS.audience.href}
-              className={buttonClass("outline-green", "sm", dark ? "text-white! ring-white/30! hover:bg-white/10!" : undefined)}
-            >
-              {ACCOUNT_LINKS.audience.label}
-            </Link>
             <ThemeToggle className={dark ? "text-white! hover:bg-white/10!" : undefined} />
             <AppButton className={buttonClass("dark", "sm", dark ? "bg-white! text-ink!" : undefined)} />
           </div>
@@ -183,9 +174,6 @@ function MobileSheet({ onClose }: { onClose: () => void }) {
               {l.label}
             </NavLink>
           ))}
-          <NavLink href={ACCOUNT_LINKS.bugReport.href} className={cn(row, "border-b-0 px-3")}>
-            {ACCOUNT_LINKS.bugReport.label}
-          </NavLink>
         </nav>
       </div>
     </div>

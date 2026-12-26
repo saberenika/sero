@@ -80,8 +80,52 @@ export async function engineFetch<T = unknown>(
   return parse<T>(res, method);
 }
 
-export function detect(text: string, signal?: AbortSignal): Promise<DetectResult> {
-  return engineFetch<DetectResult>("detect", { method: "POST", json: { text }, signal });
+// A self-hosted engine sits behind a tunnel that cuts a request off after 100 s (Cloudflare 524) and the web
+// proxy after 300 s. A scan of a long text on a small host takes minutes, so those texts are submitted as a job
+// and polled: every request stays short, the scan itself does not. Short texts keep the single-request path.
+const JOB_MIN_WORDS = 220;
+const JOB_POLL_MS = 2000;
+
+type JobStatus = {
+  status: "running" | "done" | "error";
+  result?: DetectResult;
+  error?: { code?: string; message?: string; details?: Record<string, unknown> };
+};
+
+function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException("Aborted", "AbortError"));
+      return;
+    }
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new DOMException("Aborted", "AbortError"));
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+export async function detect(text: string, signal?: AbortSignal): Promise<DetectResult> {
+  const words = (text.trim().match(/\S+/g) || []).length;
+  if (isHostedClient() || words < JOB_MIN_WORDS) {
+    return engineFetch<DetectResult>("detect", { method: "POST", json: { text }, signal });
+  }
+  const { job_id } = await engineFetch<{ job_id: string }>("detect/jobs", { method: "POST", json: { text }, signal });
+  for (;;) {
+    await sleep(JOB_POLL_MS, signal);
+    const s = await engineFetch<JobStatus>(`detect/jobs/${encodeURIComponent(job_id)}`, { signal });
+    if (s.status === "done" && s.result) return s.result;
+    if (s.status === "error") {
+      const code = s.error?.code || "scan_failed";
+      const status = code === "text_too_short" ? 422 : code === "text_too_long" ? 413 : 502;
+      throw new EngineError(status, code, s.error?.message || "The scan failed. Try again in a minute.", s.error?.details);
+    }
+  }
 }
 
 export async function extract(file: File, signal?: AbortSignal): Promise<ExtractResult> {

@@ -5,6 +5,7 @@ import logging
 import os
 import threading
 import time
+import uuid
 from typing import List, Optional
 
 from fastapi import FastAPI, File, Request, UploadFile
@@ -16,7 +17,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 import llm_provider
 from litmus_engine import VERSION, config, features, model
-from litmus_engine.detect import DetectError, detect
+from litmus_engine.detect import DetectError, detect, validate
 from litmus_engine.extract import SUPPORTED, ExtractError, extract
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -187,6 +188,64 @@ def detect_batch(req: BatchRequest):
                             "error": {"code": e.code, "message": e.message, "details": e.details}})
     return {"count": len(results), "ok_count": sum(r["ok"] for r in results),
             "seconds": round(time.time() - t0, 3), "results": results}
+
+
+# ---------------------------------------------------------------- long scans (job + poll)
+# A self-hosted engine sits behind a tunnel that caps one request at 100 s (Cloudflare answers 524) and behind the
+# web proxy at 300 s, while a full scan of a long text on a one-core host takes minutes. POST the text once, then
+# poll for the finished result. Each request is short, the scan itself is not.
+JOBS = {}
+JOBS_LOCK = threading.Lock()
+JOB_TTL = 1800.0        # a finished job is kept for 30 minutes
+JOB_MAX_RUNNING = 4
+
+
+def _prune_jobs(now):
+    for key in [k for k, j in JOBS.items() if j["finished_at"] is not None and now - j["finished_at"] > JOB_TTL]:
+        JOBS.pop(key, None)
+
+
+def _run_job(job_id, text, options):
+    try:
+        outcome = {"result": _run_detect(text, options)}
+    except DetectError as e:
+        outcome = {"error": {"code": e.code, "message": e.message, "details": e.details}}
+    except Exception as e:  # noqa: BLE001 - the job must always reach a final state
+        log.exception("detect job failed")
+        outcome = {"error": {"code": "internal_error", "message": f"{type(e).__name__}: {e}", "details": {}}}
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if job is not None:
+            job.update(outcome, status="done" if "result" in outcome else "error", finished_at=time.time())
+
+
+@app.post("/v1/detect/jobs")
+def detect_job_create(req: DetectRequest):
+    validate(req.text)  # same limits as /v1/detect, answered at once
+    with JOBS_LOCK:
+        now = time.time()
+        _prune_jobs(now)
+        if sum(1 for j in JOBS.values() if j["status"] == "running") >= JOB_MAX_RUNNING:
+            raise DetectError("too_many_scans", "Too many long scans are running. Wait a minute and try again.", 503)
+        job_id = uuid.uuid4().hex
+        JOBS[job_id] = {"status": "running", "created_at": now, "finished_at": None, "result": None, "error": None}
+    threading.Thread(target=_run_job, args=(job_id, req.text, req.options), daemon=True).start()
+    return {"job_id": job_id, "status": "running", "poll_after": 2}
+
+
+@app.get("/v1/detect/jobs/{job_id}")
+def detect_job_status(job_id: str):
+    with JOBS_LOCK:
+        _prune_jobs(time.time())
+        job = JOBS.get(job_id)
+        if job is None:
+            raise DetectError("job_not_found", "That scan is no longer here. Start it again.", 404)
+        out = {"status": job["status"], "poll_after": 2}
+        if job["status"] == "done":
+            out["result"] = job["result"]
+        elif job["status"] == "error":
+            out["error"] = job["error"]
+    return out
 
 
 @app.post("/v1/extract")

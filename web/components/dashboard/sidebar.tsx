@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { BarChart3, BookOpen, Code2, FolderOpen, HelpCircle, MessageSquare, MoreHorizontal, Plus, Settings, Sparkles, Mail } from "lucide-react";
+import { BarChart3, BookOpen, Code2, FolderOpen, HelpCircle, MessageSquare, MoreHorizontal, Plus, Settings, Sparkles } from "lucide-react";
 import { SeroMark } from "@/components/site/wordmark";
 import { cn } from "@/lib/cn";
 import { useDashboard } from "./context";
-import { BUG_REPORT_URL } from "@/components/site/nav";
 
 function RailItem({ href, label, icon, active, onClick, tid, hint }: { href?: string; label: string; icon: ReactNode; active?: boolean; onClick?: () => void; tid?: string; hint?: string }) {
   const inner = (
@@ -40,7 +39,6 @@ const MORE: { href: string; label: string; text: string; icon: ReactNode }[] = [
   { href: "/developers", label: "api", text: "call the detector from code", icon: <Code2 className="size-4" /> },
   { href: "/how-it-works", label: "how it works", text: "see the detector at work", icon: <BookOpen className="size-4" /> },
   { href: "/faq", label: "help center", text: "questions and answers", icon: <HelpCircle className="size-4" /> },
-  { href: BUG_REPORT_URL, label: "report a bug", text: "opens the bug report form", icon: <Mail className="size-4" /> },
 ];
 
 export function Sidebar() {
@@ -114,9 +112,6 @@ export function Sidebar() {
                     ))}
                   </div>
                 )}
-              </li>
-              <li className="sm:mt-auto">
-                <RailItem href={BUG_REPORT_URL} label="report a bug" hint="opens the bug report form" tid="sidebar-feedback-button" icon={<MessageSquare className="size-5" strokeWidth={1.5} />} />
               </li>
               <li className="sm:mb-4">
                 <RailItem href="/dashboard/settings/account" label="settings" tid="sidebar-settings-button" icon={<Settings className="size-5" strokeWidth={1.5} />} active={isSettings} onClick={close} />

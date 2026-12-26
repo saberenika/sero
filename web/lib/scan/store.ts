@@ -24,6 +24,8 @@ export interface ScanRecord {
   title: string;
   text: string;
   status: "running" | "done" | "error";
+  /** real progress of a running scan (fraction 0-1, seconds left if known) */
+  progress?: { fraction: number; etaSeconds: number | null };
   startedAt: number;
   finishedAt?: number;
   result?: DetectResult;
@@ -128,7 +130,10 @@ export async function startScan(opts: {
   set(base);
   try {
     {
-      const result = await detect(opts.text, signal);
+      const result = await detect(opts.text, signal, (p) => {
+        if (current?.id !== id) return;
+        set({ ...current, progress: { fraction: p.fraction, etaSeconds: p.etaSeconds } });
+      });
       if (current?.id !== id) return current!;
       const answer = opts.parentId ? null : (opts.answer?.() ?? null);
       const inputKind: InputKind = opts.parentId ? "rescan" : opts.inputKind || "paste";

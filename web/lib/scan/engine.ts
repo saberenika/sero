@@ -81,13 +81,19 @@ export async function engineFetch<T = unknown>(
 }
 
 // A self-hosted engine sits behind a tunnel that cuts a request off after 100 s (Cloudflare 524) and the web
-// proxy after 300 s. A scan of a long text on a small host takes minutes, so those texts are submitted as a job
-// and polled: every request stays short, the scan itself does not. Short texts keep the single-request path.
-const JOB_MIN_WORDS = 220;
+// proxy after 300 s. A scan of a long text on a small host takes minutes, so every scan is submitted as a job
+// and polled: every request stays short, the scan itself does not. The job also reports how far it is and how
+// long it expects to need. The hosted version keeps its single publik request.
 const JOB_POLL_MS = 2000;
+
+/** Real progress of a running scan, as the engine reports it. */
+export type ScanProgress = { fraction: number; etaSeconds: number | null; elapsedSeconds: number };
+
+type JobProgress = { fraction: number; elapsed_seconds: number; eta_seconds: number | null };
 
 type JobStatus = {
   status: "running" | "done" | "error";
+  progress?: JobProgress | null;
   result?: DetectResult;
   error?: { code?: string; message?: string; details?: Record<string, unknown> };
 };
@@ -110,16 +116,30 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
   });
 }
 
-export async function detect(text: string, signal?: AbortSignal): Promise<DetectResult> {
-  const words = (text.trim().match(/\S+/g) || []).length;
-  if (isHostedClient() || words < JOB_MIN_WORDS) {
+export async function detect(
+  text: string,
+  signal?: AbortSignal,
+  onProgress?: (p: ScanProgress) => void,
+): Promise<DetectResult> {
+  if (isHostedClient()) {
     return engineFetch<DetectResult>("detect", { method: "POST", json: { text }, signal });
   }
   const { job_id } = await engineFetch<{ job_id: string }>("detect/jobs", { method: "POST", json: { text }, signal });
+  onProgress?.({ fraction: 0, etaSeconds: null, elapsedSeconds: 0 });
   for (;;) {
     await sleep(JOB_POLL_MS, signal);
     const s = await engineFetch<JobStatus>(`detect/jobs/${encodeURIComponent(job_id)}`, { signal });
-    if (s.status === "done" && s.result) return s.result;
+    if (s.progress) {
+      onProgress?.({
+        fraction: s.progress.fraction,
+        etaSeconds: s.progress.eta_seconds,
+        elapsedSeconds: s.progress.elapsed_seconds,
+      });
+    }
+    if (s.status === "done" && s.result) {
+      onProgress?.({ fraction: 1, etaSeconds: 0, elapsedSeconds: s.progress?.elapsed_seconds ?? 0 });
+      return s.result;
+    }
     if (s.status === "error") {
       const code = s.error?.code || "scan_failed";
       const status = code === "text_too_short" ? 422 : code === "text_too_long" ? 413 : 502;

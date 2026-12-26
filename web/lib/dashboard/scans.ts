@@ -58,6 +58,10 @@ export interface RunProgress {
   feature: FeatureKey;
   state: "running" | "done" | "unavailable" | "error";
   message?: string;
+  /** AI scan only: real progress 0-1 while it runs */
+  fraction?: number;
+  /** AI scan only: seconds the engine expects to need (null until it has a first reading) */
+  etaSeconds?: number | null;
 }
 
 /**
@@ -76,7 +80,8 @@ export async function runScan(
 ): Promise<StoredResult> {
   const avail = await availability(true);
   const out: StoredResult = { unavailable: [], errors: {} };
-  const step = (feature: FeatureKey, state: RunProgress["state"], message?: string) => onProgress?.({ feature, state, message });
+  const step = (feature: FeatureKey, state: RunProgress["state"], message?: string, extra?: Pick<RunProgress, "fraction" | "etaSeconds">) =>
+    onProgress?.({ feature, state, message, ...extra });
 
   for (const f of selected) {
     if (!avail[f]) {
@@ -86,7 +91,7 @@ export async function runScan(
     }
     step(f, "running");
     try {
-      if (f === "ai") out.ai = await detect(text, signal);
+      if (f === "ai") out.ai = await detect(text, signal, (p) => step("ai", "running", undefined, { fraction: p.fraction, etaSeconds: p.etaSeconds }));
       else if (f === "plagiarism") out.plagiarism = await runPlagiarism(text, signal);
       else if (f === "feedback") out.feedback = await runFeedback(text, reviewerId, signal);
       step(f, "done");

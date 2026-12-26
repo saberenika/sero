@@ -227,9 +227,11 @@ requests:
 1. `POST /v1/detect/jobs` with the same body as `/v1/detect` (`{text, options}`). The text limits are checked at
    once (`422 text_too_short`, `413 text_too_long`). The answer is `{"job_id": "...", "status": "running",
    "poll_after": 2}`.
-2. `GET /v1/detect/jobs/{job_id}` every couple of seconds. While the scan runs: `{"status": "running",
-   "poll_after": 2}`. When it ends: `{"status": "done", "poll_after": 2, "result": <the /v1/detect answer>}`, or
-   `{"status": "error", "poll_after": 2, "error": {code, message, details}}`.
+2. `GET /v1/detect/jobs/{job_id}` every couple of seconds. While the scan runs:
+   `{"status": "running", "poll_after": 2, "progress": {"fraction": 0.42, "elapsed_seconds": 18.2, "eta_seconds": 25.1}}`
+   (`progress` is null until the first model pass finishes; `eta_seconds` is null until there is a reading).
+   When it ends: `{"status": "done", "poll_after": 2, "result": <the /v1/detect answer>, "progress": {..., "fraction": 1.0}}`,
+   or `{"status": "error", "poll_after": 2, "error": {code, message, details}}`.
 3. A finished job is kept for 30 minutes. Unknown or expired ids answer `404 job_not_found`. At most 4 jobs run
    at once (`503 too_many_scans` beyond that). `POST /v1/detect/jobs` is not implemented in `engine-rs/` yet.
 

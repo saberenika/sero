@@ -80,17 +80,27 @@ def pack_windows(lo, hi, ntok, max_tokens, overlap=0.5):
 
 
 class Scorer:
-    """Collects window texts, scores the unique ones in one batch, and returns logits."""
+    """Collects window texts, scores the unique ones in one batch, and returns logits.
 
-    def __init__(self, score_fn):
+    With `on_text`, each new text is scored in its own call and handed to the callback: the ONNX backend makes
+    one model call per text anyway, so this gives a progress signal without changing any score.
+    """
+
+    def __init__(self, score_fn, on_text=None):
         self.score_fn = score_fn
         self.cache = {}
+        self.on_text = on_text
 
     def run(self, texts):
         todo = [t for t in dict.fromkeys(texts) if t not in self.cache]
         if todo:
-            for t, v in zip(todo, self.score_fn(todo)):
-                self.cache[t] = v
+            if self.on_text is not None:
+                for t in todo:
+                    self.cache[t] = self.score_fn([t])[0]
+                    self.on_text(t)
+            else:
+                for t, v in zip(todo, self.score_fn(todo)):
+                    self.cache[t] = v
         return [self.cache[t] for t in texts]
 
 
@@ -180,11 +190,13 @@ def _label(p, hi=0.5):
     return "ai" if p >= hi else "human"
 
 
-def detect(text, options=None, backend=None):
-    """backend: an object with score_logits(texts) and count_tokens(texts); default = the Vanguard model."""
+def detect(text, options=None, backend=None, progress=None):
+    """backend: an object with score_logits(texts) and count_tokens(texts); default = the Vanguard model.
+    progress(done_chars, total_chars): optional callback while the ONNX backend scores the texts."""
     options = options or {}
     validate(text)
     t0 = time.time()
+    onnx_model = backend is None and config.BACKEND == "onnx"
     if backend is None:
         from . import model as backend
     clock = getattr(backend, "compute_seconds", None)
@@ -193,13 +205,6 @@ def detect(text, options=None, backend=None):
     paras = segment.paragraphs(seg_text)
     sents = segment.sentences(seg_text, paras)
     ntok = backend.count_tokens([s.text for s in sents])
-    scorer = Scorer(backend.score_logits)
-
-    d_logit, n_windows = doc_logit(seg_text, sents, ntok, scorer)
-    p_doc = cal.calibrate_doc(d_logit)
-    c_score = combiner.score(text, d_logit)  # None when the combiner is off
-    if c_score is not None:
-        p_doc = combiner.calibrate(c_score)
 
     want_sent = options.get("sentences", True)
     want_para = options.get("paragraphs", True)
@@ -207,6 +212,31 @@ def detect(text, options=None, backend=None):
     method = dict(sm["method"]) if sm else dict(DEFAULT_METHOD)
     if options.get("context") is not None:
         method["k"] = int(options["context"])
+
+    # progress plan: the same texts the scorer will see (document windows, paragraph windows, sentence contexts);
+    # characters stand in for tokens, which is close enough for a fraction and an estimate
+    on_text = None
+    if progress is not None and onnx_model:
+        doc_wins = pack_windows(0, len(sents), ntok, config.WINDOW_TOKENS)
+        plan = [seg_text.strip()] if len(doc_wins) == 1 else [_span(seg_text, sents, a, b) for a, b in doc_wins]
+        for p in paras:
+            idx = [i for i, s in enumerate(sents) if s.paragraph == p.paragraph]
+            if idx:
+                plan += [_span(seg_text, sents, a, b) for a, b in pack_windows(idx[0], idx[-1] + 1, ntok, config.WINDOW_TOKENS)]
+        plan += [_span(seg_text, sents, a, b) for a, b in ctx_ranges(sents, method["k"], method.get("clip_paragraph", True))]
+        total_chars = max(1, sum(len(t) for t in dict.fromkeys(plan)))
+        seen_chars = [0]
+
+        def on_text(t):
+            seen_chars[0] += len(t)
+            progress(min(seen_chars[0], total_chars), total_chars)
+    scorer = Scorer(backend.score_logits, on_text=on_text)
+
+    d_logit, n_windows = doc_logit(seg_text, sents, ntok, scorer)
+    p_doc = cal.calibrate_doc(d_logit)
+    c_score = combiner.score(text, d_logit)  # None when the combiner is off
+    if c_score is not None:
+        p_doc = combiner.calibrate(c_score)
 
     # sentence features
     p_logits = para_logits(seg_text, paras, sents, ntok, scorer)
@@ -284,6 +314,8 @@ def detect(text, options=None, backend=None):
         "backend": config.BACKEND,
         "model_calls": len(scorer.cache), "tokens": sum(ntok), "mean_sentence_probability": round(mean_q, 4),
     }
+    if progress is not None:
+        progress(1, 1)
     return out
 
 

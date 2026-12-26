@@ -35,16 +35,6 @@ paste a piece of writing and sero tells you how much of it reads like a machine 
 | wrongly shouts "ai" on human writing | 0.9% of high-confidence calls |
 | polite reminder | a score is a probability, not proof. paraphrased ai is the hardest case (about one in three caught). never judge a person on one result. |
 
-## why it says "Remade in Rust"
-
-the scanner used to be a python service. it is being rebuilt, module for module, in Rust:
-
-- **starts in a heartbeat.** the engine is up in the time it takes a light bulb to warm, not the several seconds a python stack needs.
-- **barely uses memory** before the model loads. the heavy lifting is the same open detection model, loaded once and reused.
-- **no waiting in line.** one slow scan or one request no longer holds everyone else up. on a multi-core machine scans run side by side.
-- **no surprise crashes.** the rewrite is written to return a proper answer for every bad input instead of falling over.
-- **still honest about where it is.** the scanner core is in `engine-rs/` today: health, calibration, examples, single scans and batch scans. the python engine stays next to it as the reference while the remaining routes (file upload, the humanizer, feedback and the rest) are moved across, and the hosted app runs the python engine until that job is done.
-
 ## what is in the app
 
 | area | where | what it does |

@@ -1,4 +1,5 @@
 """GPTHero engine HTTP service (FastAPI). Start with engine/run.sh; see docs/ENGINE.md."""
+import hashlib
 import hmac
 import json
 import logging
@@ -133,15 +134,42 @@ class BatchRequest(BaseModel):
     options: DetectOptions = DetectOptions()
 
 
-def _run_detect(text, options):
+# A scan costs minutes on a CPU host, so the last few answers are kept: the same text with the same options
+# (a retry, a page reload, a rescan without edits) comes back at once instead of running the model again.
+RESULT_CACHE = __import__("collections").OrderedDict()
+RESULT_CACHE_LOCK = threading.Lock()
+RESULT_CACHE_MAX = 16
+
+
+def _cache_key(text, options):
+    payload = json.dumps(options.model_dump(), sort_keys=True) + "\0" + text
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _run_detect(text, options, progress=None):
+    key = _cache_key(text, options)
+    with RESULT_CACHE_LOCK:
+        hit = RESULT_CACHE.get(key)
+        if hit is not None:
+            RESULT_CACHE.move_to_end(key)
+    if hit is not None:
+        if progress is not None:
+            progress(1, 1)
+        return hit
     try:
-        return detect(text, options.model_dump())
+        result = detect(text, options.model_dump(), progress=progress)
     except DetectError:
         raise
     except Exception as e:
         if model.status()["loaded"] is False:
             raise DetectError("model_unavailable", f"The detection model could not be loaded: {e}", 503)
         raise
+    with RESULT_CACHE_LOCK:
+        RESULT_CACHE[key] = result
+        RESULT_CACHE.move_to_end(key)
+        while len(RESULT_CACHE) > RESULT_CACHE_MAX:
+            RESULT_CACHE.popitem(last=False)
+    return result
 
 
 # ---------------------------------------------------------------- routes
@@ -206,8 +234,20 @@ def _prune_jobs(now):
 
 
 def _run_job(job_id, text, options):
+    started = time.time()
+
+    def report(done, total):
+        fraction = min(0.99, done / max(1, total))
+        elapsed = time.time() - started
+        eta = round(elapsed / fraction - elapsed, 1) if fraction >= 0.01 else None
+        with JOBS_LOCK:
+            job = JOBS.get(job_id)
+            if job is not None:
+                job["progress"] = {"fraction": round(fraction, 3), "elapsed_seconds": round(elapsed, 1),
+                                   "eta_seconds": eta}
+
     try:
-        outcome = {"result": _run_detect(text, options)}
+        outcome = {"result": _run_detect(text, options, report)}
     except DetectError as e:
         outcome = {"error": {"code": e.code, "message": e.message, "details": e.details}}
     except Exception as e:  # noqa: BLE001 - the job must always reach a final state
@@ -216,7 +256,8 @@ def _run_job(job_id, text, options):
     with JOBS_LOCK:
         job = JOBS.get(job_id)
         if job is not None:
-            job.update(outcome, status="done" if "result" in outcome else "error", finished_at=time.time())
+            job.update(outcome, status="done" if "result" in outcome else "error", finished_at=time.time(),
+                       progress={"fraction": 1.0, "elapsed_seconds": round(time.time() - started, 1), "eta_seconds": 0.0})
 
 
 @app.post("/v1/detect/jobs")
@@ -228,7 +269,8 @@ def detect_job_create(req: DetectRequest):
         if sum(1 for j in JOBS.values() if j["status"] == "running") >= JOB_MAX_RUNNING:
             raise DetectError("too_many_scans", "Too many long scans are running. Wait a minute and try again.", 503)
         job_id = uuid.uuid4().hex
-        JOBS[job_id] = {"status": "running", "created_at": now, "finished_at": None, "result": None, "error": None}
+        JOBS[job_id] = {"status": "running", "created_at": now, "finished_at": None, "result": None, "error": None,
+                        "progress": None}
     threading.Thread(target=_run_job, args=(job_id, req.text, req.options), daemon=True).start()
     return {"job_id": job_id, "status": "running", "poll_after": 2}
 
@@ -240,7 +282,7 @@ def detect_job_status(job_id: str):
         job = JOBS.get(job_id)
         if job is None:
             raise DetectError("job_not_found", "That scan is no longer here. Start it again.", 404)
-        out = {"status": job["status"], "poll_after": 2}
+        out = {"status": job["status"], "poll_after": 2, "progress": job.get("progress")}
         if job["status"] == "done":
             out["result"] = job["result"]
         elif job["status"] == "error":

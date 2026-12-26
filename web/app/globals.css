@@ -476,6 +476,45 @@
   }
 }
 
+/* Smooth light <-> dark switch.
+   With the View Transitions API (components/site/theme-toggle.tsx) the new theme is revealed by a circle that grows
+   from the switch that was pressed: the old snapshot stays still while the new one clips in. */
+::view-transition-old(root) {
+  animation: none;
+}
+::view-transition-new(root) {
+  animation: theme-reveal 520ms cubic-bezier(0.53, 0.05, 0.23, 0.99) both;
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--theme-x, 100%) var(--theme-y, 0%));
+  }
+  to {
+    clip-path: circle(var(--theme-r, 150vmax) at var(--theme-x, 100%) var(--theme-y, 0%));
+  }
+}
+
+/* Fallback without View Transitions: for half a second every surface eases its colours (class added by the switch). */
+html.theme-anim *,
+html.theme-anim *::before,
+html.theme-anim *::after {
+  transition:
+    background-color 420ms cubic-bezier(0.53, 0.05, 0.23, 0.99),
+    border-color 420ms cubic-bezier(0.53, 0.05, 0.23, 0.99),
+    color 420ms cubic-bezier(0.53, 0.05, 0.23, 0.99),
+    fill 420ms cubic-bezier(0.53, 0.05, 0.23, 0.99),
+    stroke 420ms cubic-bezier(0.53, 0.05, 0.23, 0.99),
+    box-shadow 420ms cubic-bezier(0.53, 0.05, 0.23, 0.99) !important;
+  transition-delay: 0ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
 /* cobalt hard off switches (attributes on <html>) */
 [data-reduce-motion="true"] *,
 [data-reduce-motion="true"] *::before,

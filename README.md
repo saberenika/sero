@@ -37,7 +37,7 @@ Each line below was run with real input on 2026-12-13.
 |---|---|
 | `web/` | Next.js web app (site pages, scanner, result view, writing studio, dashboard) |
 | `engine/` | FastAPI engine with the detector (`docs/ENGINE.md`) and feature routers in `engine/features/` |
-| `engine/llm_provider.py` | the only interface to a language model: the local LLM (Ollama, `qwen2.5:7b`) or, in the hosted version, the publik chat API |
+| `engine/llm_provider.py` | the only interface to a language model: the local LLM (Ollama, `qwen2.5:7b`), the publik chat API in the hosted version, or any OpenAI-compatible server (OpenAI, the Nous inference API, vLLM) with `LITMUS_LLM_BACKEND=openai` |
 | `engine/Dockerfile`, `engine/Dockerfile.gpu` | container images of the engine for a CPU or an NVIDIA GPU server |
 | `scripts/` | `dev.sh` (start everything), `shot.sh` (headless screenshots) |
 | `docs/` | build guide (`docs/BUILD.md`), engine API (`docs/ENGINE.md`) |
@@ -101,6 +101,22 @@ It does not look for faults to find. It works from a fixed checklist and needs e
    A repair stays only when it leaves fewer problems (2 passes at most).
 
 The result line shows, for example, "12 of 12 points kept · fixed 2 problems". A problem that is still there shows in red.
+
+## Humanizer models
+
+The humanizer rewrites with the default model of `llm_provider` and reviews with `LITMUS_HUMANIZER_EDITOR`
+(`anthropic/claude-sonnet-4-6` by default in the hosted version). For the best results, use a strong model for both
+through the openai backend (any OpenAI-compatible server):
+
+```bash
+export LITMUS_LLM_BACKEND=openai
+export LITMUS_OPENAI_BASE_URL=https://inference-api.nousresearch.com/v1
+export LITMUS_OPENAI_API_KEY=...        # or OPENAI_API_KEY
+export LITMUS_OPENAI_MODEL=anthropic/claude-opus-5.6
+```
+
+With this backend an unset editor and judge also use `LITMUS_OPENAI_MODEL`. The schedule, the engine steps and the
+tested run are in `docs/humanizer-steps.md`.
 
 Test on 8 texts (2 runs each, 2026-12-19):
 

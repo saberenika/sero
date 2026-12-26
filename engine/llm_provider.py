@@ -8,12 +8,23 @@ Every LLM feature in GPTHero calls `chat()` from this module. Two backends:
                                     sends it in the `x-publik-key` header, a middleware in main.py puts it
                                     in a context variable (set_request_key), and this module reads it.
 
+    openai  (LITMUS_LLM_BACKEND=openai) any OpenAI-compatible /chat/completions server: OpenAI itself,
+                                    a gateway such as the Nous inference API, or a local vLLM. The key comes
+                                    from LITMUS_OPENAI_API_KEY (or OPENAI_API_KEY), the model from
+                                    LITMUS_OPENAI_MODEL (a caller's model name is kept when it is not an
+                                    Ollama name like qwen2.5:7b). JSON schemas are sent in the strict form
+                                    OpenAI expects (additionalProperties false, every property required).
+
 Environment:
-    LITMUS_LLM_BACKEND  "ollama" or "publik"  (default: publik when the engine is hosted, else ollama)
+    LITMUS_LLM_BACKEND  "ollama", "publik" or "openai"  (default: publik when the engine is hosted, else ollama)
     LITMUS_LLM_URL      Ollama base URL       (default http://127.0.0.1:11434)
     LITMUS_LLM_MODEL    Ollama default model  (default qwen2.5:7b; qwen2.5:3b is the fast choice)
     LITMUS_PUBLIK_API   publik API base URL   (default https://publikhq.com/api/v1)
     LITMUS_PUBLIK_MODEL publik tier name      (default publik-fast; the Ollama names map to it)
+    LITMUS_OPENAI_BASE_URL  openai backend base URL (default OPENAI_BASE_URL or https://api.openai.com/v1)
+    LITMUS_OPENAI_API_KEY   openai backend key      (default OPENAI_API_KEY)
+    LITMUS_OPENAI_MODEL     openai backend model    (default gpt-4.1-mini; LITMUS_LLM_MODEL names are Ollama names)
+    LITMUS_OPENAI_REASONING_HEADROOM  tokens added to each output cap for a model's hidden thinking (default 4096)
 
 Usage (from a feature router in engine/features/<key>/router.py):
 
@@ -72,6 +83,9 @@ FAST_MODEL = "qwen2.5:3b"
 DEFAULT_PUBLIK_API = "https://publikhq.com/api/v1"
 DEFAULT_PUBLIK_MODEL = "publik-fast"
 PUBLIK_TIERS = ("publik-fast", "publik-balanced", "publik-smart")
+DEFAULT_OPENAI_BASE = "https://api.openai.com/v1"
+DEFAULT_OPENAI_MODEL = "gpt-4.1-mini"
+OLLAMA_NAMES = (DEFAULT_MODEL, FAST_MODEL)
 
 # The publik key of the request that is running now (set by the middleware in main.py).
 _REQUEST_KEY: contextvars.ContextVar[str | None] = contextvars.ContextVar("litmus_publik_key", default=None)
@@ -101,9 +115,9 @@ def _hosted() -> bool:
 
 
 def backend() -> str:
-    """"publik" or "ollama" (read at each call, so a test can change it)."""
+    """publik, openai or ollama (read at each call, so a test can change it)."""
     b = os.environ.get("LITMUS_LLM_BACKEND", "").strip().lower()
-    if b in ("publik", "ollama"):
+    if b in ("publik", "ollama", "openai"):
         return b
     return "publik" if _hosted() else "ollama"
 
@@ -111,7 +125,37 @@ def backend() -> str:
 def base_url() -> str:
     if backend() == "publik":
         return publik_base()
+    if backend() == "openai":
+        return openai_base()
     return os.environ.get("LITMUS_LLM_URL", DEFAULT_URL).rstrip("/")
+
+
+def openai_base() -> str:
+    return (os.environ.get("LITMUS_OPENAI_BASE_URL", "").strip() or os.environ.get("OPENAI_BASE_URL", "").strip()
+            or DEFAULT_OPENAI_BASE).rstrip("/")
+
+
+def openai_key() -> str | None:
+    return (os.environ.get("LITMUS_OPENAI_API_KEY", "").strip() or os.environ.get("OPENAI_API_KEY", "").strip()) or None
+
+
+def openai_model(model: str | None = None) -> str:
+    """The model an openai backend request uses: the caller's name, unless it is an Ollama name (the engine's
+    features ask for qwen2.5:7b / qwen2.5:3b by default, which mean nothing to an OpenAI-compatible server)."""
+    if model and model not in OLLAMA_NAMES:
+        return model
+    return (os.environ.get("LITMUS_OPENAI_MODEL", "").strip() or os.environ.get("LITMUS_LLM_MODEL", "").strip()
+            or DEFAULT_OPENAI_MODEL)
+
+
+def openai_reasoning_headroom() -> int:
+    """Tokens added to every openai backend output cap for the model's hidden thinking.
+    Reasoning models count their thinking against max_completion_tokens; the feature caps were set for Ollama,
+    which does not think (the same lesson as the publik headroom)."""
+    try:
+        return max(0, int(os.environ.get("LITMUS_OPENAI_REASONING_HEADROOM", "4096")))
+    except ValueError:
+        return 4096
 
 
 def publik_base() -> str:
@@ -130,13 +174,18 @@ def publik_model(model: str | None = None) -> str:
 def default_model() -> str:
     if backend() == "publik":
         return publik_model()
+    if backend() == "openai":
+        return openai_model(None)
     return os.environ.get("LITMUS_LLM_MODEL", DEFAULT_MODEL)
 
 
 def served_model(model: str | None = None) -> str:
-    """The model name a result reports: the publik tier in the hosted version, else the local model that was asked for."""
+    """The model name a result reports: the publik tier or the openai model in the hosted version, else the local
+    model that was asked for."""
     if backend() == "publik":
         return publik_model(model)
+    if backend() == "openai":
+        return openai_model(model)
     return model or default_model()
 
 
@@ -252,6 +301,8 @@ def chat(
     """
     if backend() == "publik":
         return _publik_chat(messages, model, json_schema, stream, timeout, options)
+    if backend() == "openai":
+        return _openai_chat(messages, model, json_schema, stream, timeout, options)
     body = _body(messages, model, json_schema, stream, options, keep_alive)
     if stream:
         return _stream(body, timeout)
@@ -579,13 +630,224 @@ def _publik_stream(body: dict, key: str | None, json_schema, timeout: float) -> 
         resp.close()
 
 
+# ---------------------------------------------------------------------------- openai backend (any OpenAI-compatible server)
+
+
+def _openai_body(messages, model, stream, options) -> dict:
+    if not isinstance(messages, list) or not messages:
+        raise LLMError("invalid_request", "messages must be a non-empty list of {role, content}.", 400)
+    body: dict[str, Any] = {"model": openai_model(model), "messages": messages, "stream": bool(stream)}
+    opts = options or {}
+    if isinstance(opts.get("temperature"), (int, float)):
+        body["temperature"] = opts["temperature"]
+    if isinstance(opts.get("top_p"), (int, float)):
+        body["top_p"] = opts["top_p"]
+    if isinstance(opts.get("num_predict"), int) and opts["num_predict"] > 0:
+        body["max_completion_tokens"] = opts["num_predict"] + openai_reasoning_headroom()
+    return body
+
+
+def _strict_schema(node: Any) -> Any:
+    """OpenAI strict mode: every object needs additionalProperties false and all of its properties required."""
+    if not isinstance(node, dict):
+        return node
+    out = dict(node)
+    if isinstance(out.get("properties"), dict):
+        out["properties"] = {k: _strict_schema(v) for k, v in out["properties"].items()}
+        out["required"] = list(out["properties"].keys())
+        out["additionalProperties"] = False
+    if isinstance(out.get("items"), dict):
+        out["items"] = _strict_schema(out["items"])
+    return out
+
+
+def _openai_error(status: int, raw: bytes, key: str | None) -> Exception:
+    try:
+        err = (json.loads(raw.decode("utf-8", "replace")) or {}).get("error") or {}
+        if not isinstance(err, dict):
+            err = {"message": str(err)}
+    except ValueError:
+        err = {}
+    msg = _scrub(err.get("message"), key)
+    kind = str(err.get("code") or err.get("type") or "")
+    if status == 402 or kind in ("insufficient_quota", "credit_balance_exhausted"):
+        return LLMError("insufficient_credit", msg or "The language model account has no credit left.", 402)
+    if status in (401, 403):
+        return LLMError("llm_error", "The language model API key was refused. Check LITMUS_OPENAI_API_KEY.", 502)
+    if status in (408, 429):
+        return LLMError("llm_unavailable", "The language model service is busy. Try again in a minute.", 503,
+                        {"status": status})
+    if status >= 500:
+        return LLMError("llm_unavailable", "The language model service did not answer. Try again later.", 503,
+                        {"status": status})
+    if status == 400:
+        return _Refused(msg or "The request was refused.")
+    return LLMError("llm_error", f"The language model service answered with HTTP {status}. {msg}".strip(), 502,
+                    {"status": status})
+
+
+def _openai_open(body: dict, key: str, timeout: float):
+    req = urllib.request.Request(
+        openai_base() + "/chat/completions",
+        data=json.dumps(body).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "text/event-stream" if body.get("stream") else "application/json",
+            "Authorization": "Bearer " + key,
+        },
+        method="POST",
+    )
+    try:
+        return urllib.request.urlopen(req, timeout=timeout)
+    except urllib.error.HTTPError as e:
+        raw = e.read()
+        e.close()
+        raise _openai_error(e.code, raw, key) from None
+    except urllib.error.URLError as e:
+        if isinstance(e.reason, (socket.timeout, TimeoutError)):
+            raise LLMError("llm_timeout", f"The language model did not answer within {timeout:.0f} s.", 504) from None
+        raise LLMError("llm_unavailable", "The language model service does not answer. Check the connection.", 503,
+                       {"url": openai_base()}) from None
+    except (socket.timeout, TimeoutError):
+        raise LLMError("llm_timeout", f"The language model did not answer within {timeout:.0f} s.", 504) from None
+    except (ConnectionError, OSError):
+        raise LLMError("llm_unavailable", "The language model service does not answer. Check the connection.", 503,
+                       {"url": openai_base()}) from None
+
+
+def _openai_json(body: dict, key: str, timeout: float) -> dict:
+    with _openai_open(body, key, timeout) as resp:
+        text = resp.read().decode("utf-8", "replace")
+    try:
+        data = json.loads(text)
+    except ValueError:
+        raise LLMError("llm_error", "The language model service sent an answer that is not JSON.", 502) from None
+    if not isinstance(data, dict):
+        raise LLMError("llm_error", "The language model service sent an answer that is not a JSON object.", 502)
+    return data
+
+
+def _openai_format(json_schema) -> dict:
+    if isinstance(json_schema, dict):
+        return {"type": "json_schema", "json_schema": {"name": "result", "schema": _strict_schema(json_schema),
+                                                        "strict": True}}
+    return {"type": "json_object"}
+
+
+def _openai_chat(messages, model, json_schema, stream, timeout, options, plain_json: bool = False):
+    """One chat call. With a json_schema, strict structured output is tried first; when the server refuses it, or the
+    JSON it returns does not match the schema, one more try asks for a plain JSON object with the schema in the system
+    message (same fallback as the publik backend, plus the schema-error case)."""
+    key = openai_key()
+    if not key:
+        raise LLMError("llm_error", "The openai backend needs a key: set LITMUS_OPENAI_API_KEY or OPENAI_API_KEY.", 503)
+    body: dict[str, Any] = _openai_body(messages, model, stream, options)
+    if json_schema is not None and "temperature" not in body:
+        body["temperature"] = 0
+    if stream:
+        return _openai_stream(body, key, json_schema, timeout)
+    t0 = time.monotonic()
+    if json_schema is not None:
+        if plain_json:
+            body = dict(body, messages=_with_system(messages, _json_instruction(json_schema)),
+                        response_format={"type": "json_object"})
+        else:
+            body = dict(body, response_format=_openai_format(json_schema))
+        try:
+            raw = _openai_json(body, key, timeout)
+        except _Refused as e:
+            # json_schema not taken: ask for a JSON object, with the schema in the system message
+            if plain_json:
+                raise LLMError("llm_error", f"The language model service refused the request: {e.message}", 502) from None
+            return _openai_chat(messages, model, json_schema, stream, timeout, options, plain_json=True)
+    else:
+        try:
+            raw = _openai_json(body, key, timeout)
+        except _Refused as e:
+            raise LLMError("llm_error", f"The language model service refused the request: {e.message}", 502) from None
+    choice = (raw.get("choices") or [{}])[0] or {}
+    content = ((choice.get("message") or {}).get("content")) or ""
+    usage = raw.get("usage") or {}
+    result = ChatResult(
+        content=content,
+        model=raw.get("model") or body["model"],
+        done_reason=choice.get("finish_reason"),
+        prompt_tokens=usage.get("prompt_tokens"),
+        output_tokens=usage.get("completion_tokens"),
+        duration_ms=int((time.monotonic() - t0) * 1000),
+        raw=raw,
+    )
+    if json_schema is not None:
+        try:
+            result.data = json.loads(content)
+        except ValueError:
+            if result.done_reason == "length" and not options_retried(options):
+                # Cut off at the cap: ask once more with twice the room before giving up.
+                more = dict(options or {}, num_predict=2 * int((options or {}).get("num_predict") or 1400),
+                            _retried_for_length=True)
+                return _openai_chat(messages, model, json_schema, stream, timeout, more, plain_json)
+            if not plain_json:
+                return _openai_chat(messages, model, json_schema, stream, timeout, options, plain_json=True)
+            raise LLMError("llm_bad_json", "The language model did not return valid JSON.", 502,
+                           {"content": content[:500], "finish_reason": result.done_reason}) from None
+        errs = _schema_errors(result.data, json_schema) if isinstance(json_schema, dict) else []
+        if errs:
+            if not plain_json:
+                return _openai_chat(messages, model, json_schema, stream, timeout, options, plain_json=True)
+            raise LLMError("llm_bad_json", "The language model returned JSON that does not match the schema.", 502,
+                           {"errors": errs[:10]})
+    return result
+
+
+def _openai_stream(body: dict, key: str, json_schema, timeout: float) -> Iterator[str]:
+    if json_schema is not None:
+        body = dict(body, response_format=_openai_format(json_schema))
+    try:
+        resp = _openai_open(body, key, timeout)
+    except _Refused:
+        if json_schema is None:
+            raise LLMError("llm_error", "The language model service refused the request.", 502) from None
+        body = dict(body, messages=_with_system(body["messages"], _json_instruction(json_schema)),
+                    response_format={"type": "json_object"})
+        try:
+            resp = _openai_open(body, key, timeout)
+        except _Refused as e:
+            raise LLMError("llm_error", f"The language model service refused the request: {e.message}", 502) from None
+    try:
+        for raw_line in resp:
+            line = raw_line.decode("utf-8", "replace").strip()
+            if not line.startswith("data:"):
+                continue
+            data = line[5:].strip()
+            if data == "[DONE]":
+                break
+            try:
+                part = json.loads(data)
+            except ValueError:
+                continue
+            if isinstance(part, dict) and part.get("error"):
+                e = part["error"] if isinstance(part["error"], dict) else {"message": str(part["error"])}
+                raise LLMError("llm_error", _scrub(e.get("message"), key) or "The language model stopped.", 502)
+            for ch in (part.get("choices") or []) if isinstance(part, dict) else []:
+                piece = ((ch or {}).get("delta") or {}).get("content") or ""
+                if piece:
+                    yield piece
+    except (socket.timeout, TimeoutError):
+        raise LLMError("llm_timeout", f"The language model stopped answering for {timeout:.0f} s.", 504) from None
+    finally:
+        resp.close()
+
+
 # ---------------------------------------------------------------------------- status
 
 
 def models(timeout: float = 5.0) -> list[str]:
-    """Names of the installed Ollama models (publik backend: the tier in use). Raises LLMError("llm_unavailable")."""
+    """Names of the installed Ollama models (publik backend: the tier in use; openai: the model in use).
+    Raises LLMError("llm_unavailable")."""
     if backend() == "publik":
         return [publik_model()]
+    if backend() == "openai":
+        return [openai_model(None)]
     url = base_url()
     try:
         with urllib.request.urlopen(url + "/api/tags", timeout=timeout) as resp:
@@ -606,6 +868,14 @@ def status(timeout: float = 3.0) -> dict:
                                "default_model_installed": True, "signed_in": has_key}
         if not has_key:
             out["error"] = _SIGN_IN
+        return out
+    if backend() == "openai":
+        has_key = bool(openai_key())
+        out: dict[str, Any] = {"ok": has_key, "backend": "openai", "url": openai_base(),
+                               "default_model": openai_model(None), "models": [openai_model(None)],
+                               "default_model_installed": True}
+        if not has_key:
+            out["error"] = "The openai backend needs a key: set LITMUS_OPENAI_API_KEY or OPENAI_API_KEY."
         return out
     out = {"ok": False, "backend": "ollama", "url": base_url(), "default_model": default_model()}
     try:

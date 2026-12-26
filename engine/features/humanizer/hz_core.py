@@ -187,7 +187,7 @@ def humanize_part(part: str, styles=ORDER, second_pass: bool = True, target_p: f
         tries.append({"style": s, "p": round(sc["p"], 4)})
         if better(sc, best):
             best_text, best = c, sc
-    if second_pass and best_text is not part and best["p"] >= target_p:
+    if second_pass and best_text != part and best["p"] >= target_p:
         first = next(t["style"] for t in tries if t["p"] == round(best["p"], 4))
         nxt = "voice" if first != "voice" else "plain"
         try:
@@ -445,7 +445,26 @@ def humanize(text: str) -> dict:
 
 
 # ---------------------------------------------------------------- review loop (humanize -> Claude edit -> scan)
-EDITOR_MODEL = os.environ.get("LITMUS_HUMANIZER_EDITOR", "anthropic/claude-sonnet-4-6")
+EDITOR_DEFAULT = "anthropic/claude-sonnet-4-6"  # the publik pinned model
+
+
+def _editor_model() -> str:
+    """The review model: LITMUS_HUMANIZER_EDITOR when set. With the openai backend an unset editor uses the backend's
+    own model (LITMUS_OPENAI_MODEL), because a publik pinned name such as anthropic/claude-sonnet-4-6 need not exist
+    on that server."""
+    m = os.environ.get("LITMUS_HUMANIZER_EDITOR", "").strip()
+    if m:
+        return m
+    try:
+        from llm_provider import backend
+        if backend() == "openai":
+            return os.environ.get("LITMUS_OPENAI_MODEL", "").strip() or EDITOR_DEFAULT
+    except Exception:
+        pass
+    return EDITOR_DEFAULT
+
+
+EDITOR_MODEL = _editor_model()
 MAX_ROUNDS = 5
 ROUND_SECONDS = float(os.environ.get("LITMUS_HUMANIZER_ROUND_SECONDS", "100"))  # search time in one round
 EDITOR_SYSTEM = (

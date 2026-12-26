@@ -52,6 +52,8 @@ Environment variables:
 | `PORT` | `3100` | `scripts/dev.sh` |
 | `LITMUS_LLM_URL` | `http://127.0.0.1:11434` | `engine/llm_provider.py` |
 | `LITMUS_LLM_MODEL` | `qwen2.5:7b` | `engine/llm_provider.py` |
+| `LITMUS_LLM_BACKEND` | `ollama` (`publik` when hosted) | `engine/llm_provider.py`; `openai` for any OpenAI-compatible server, with `LITMUS_OPENAI_BASE_URL`, `LITMUS_OPENAI_API_KEY`, `LITMUS_OPENAI_MODEL` |
+| `LITMUS_HUMANIZER_EDITOR` | `anthropic/claude-sonnet-4-6` | `engine/features/humanizer/hz_core.py` (the review model; with `openai` an unset editor uses `LITMUS_OPENAI_MODEL`) |
 
 Rules for agents:
 

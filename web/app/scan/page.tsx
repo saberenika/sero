@@ -60,6 +60,7 @@ export default function ScanPage() {
           text={scan.text}
           result={scan.result ?? null}
           status={scan.status}
+          progress={scan.progress ?? null}
           error={scan.error}
           // Re-scan keeps the kind of the scan; "Scan for AI" and "Try again" on the AI tab run an AI scan.
           // A re-scan asks no question and stores the parent scan id (an edit pair in the labels store).

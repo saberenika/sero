@@ -8,6 +8,7 @@ import type { RunProgress } from "@/lib/dashboard/scans";
 import { FEATURE_LABELS, type FeatureKey } from "@/lib/dashboard/types";
 import { useDashboard } from "./context";
 import { HostedText } from "@/components/publik/publik-provider";
+import { etaLabel } from "@/components/scan/scan-progress";
 
 const CARDS: { key: FeatureKey; sub: React.ReactNode; icon: React.ReactNode; title?: string }[] = [
   { key: "ai", sub: "in-depth ai analysis", icon: <DetectorRingIcon className="size-7" /> },
@@ -31,6 +32,9 @@ export interface PanelProps {
 export function ScanPanel({ selected, onToggle, available, words, scanning, progress, error, onScan, batchLabel }: PanelProps) {
   const { summary, profile } = useDash();
   const n = selected.length;
+  const ai = progress.ai;
+  const aiPct = scanning && ai?.state === "running" && ai.fraction !== undefined ? Math.round(ai.fraction * 100) : null;
+  const aiEta = scanning && ai?.state === "running" ? etaLabel(ai.etaSeconds) : "";
   const greeting = profile.firstName ? `welcome back, ${profile.firstName}.` : "welcome back.";
   return (
     <div className="relative flex h-full min-h-0 w-full flex-col bg-paper">
@@ -63,8 +67,25 @@ export function ScanPanel({ selected, onToggle, available, words, scanning, prog
                   <span className="min-w-0">
                     <span className="block text-title-md text-ink">{c.title ?? FEATURE_LABELS[c.key]}</span>
                     <span className="block truncate text-body-sm text-muted">
-                      {st?.state === "running" ? "scanning…" : st?.state === "done" ? "done" : st?.state === "unavailable" ? "engine package not loaded" : st?.state === "error" ? "failed" : off ? "engine package not loaded" : c.sub}
+                      {st?.state === "running"
+                        ? `scanning…${st.fraction !== undefined ? ` ${Math.round(st.fraction * 100)}%` : ""}${etaLabel(st.etaSeconds) ? ` · ${etaLabel(st.etaSeconds)}` : ""}`
+                        : st?.state === "done" ? "done" : st?.state === "unavailable" ? "engine package not loaded" : st?.state === "error" ? "failed" : off ? "engine package not loaded" : c.sub}
                     </span>
+                    {st?.state === "running" && st.fraction !== undefined && (
+                      <span
+                        className="mt-2 block h-[3px] w-full max-w-[170px] overflow-hidden rounded-full bg-sand"
+                        role="progressbar"
+                        aria-label={`${c.title ?? FEATURE_LABELS[c.key]} progress`}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={Math.round(st.fraction * 100)}
+                      >
+                        <span
+                          className="block h-full rounded-full bg-ink transition-[width] duration-700 ease-out"
+                          style={{ width: `${Math.max(2, Math.round(st.fraction * 100))}%` }}
+                        />
+                      </span>
+                    )}
                   </span>
                 </span>
                 <span
@@ -87,6 +108,23 @@ export function ScanPanel({ selected, onToggle, available, words, scanning, prog
               {error}
             </p>
           )}
+          {scanning && aiPct !== null && (
+            <div className="w-full" data-testid="scan-footer-progress">
+              <div
+                className="h-[3px] w-full overflow-hidden rounded-full bg-sand"
+                role="progressbar"
+                aria-label="AI scan progress"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={aiPct}
+              >
+                <div className="h-full rounded-full bg-ink transition-[width] duration-700 ease-out" style={{ width: `${Math.max(2, aiPct)}%` }} />
+              </div>
+              <p className="mt-1 text-center text-body-sm tabular-nums text-muted">
+                {aiPct}%{aiEta ? ` · ${aiEta}` : ""}
+              </p>
+            </div>
+          )}
           <button
             type="button"
             data-testid="scan-button"
@@ -94,7 +132,7 @@ export function ScanPanel({ selected, onToggle, available, words, scanning, prog
             disabled={scanning}
             className="flex h-11 w-full items-center justify-between rounded-[11px] bg-ink px-4 text-button text-white transition-[transform,opacity] duration-150 hover:opacity-85 active:scale-[0.99] focus-ring disabled:cursor-wait disabled:opacity-70"
           >
-            {scanning ? (batchLabel ?? "scanning…") : "scan"}
+            {scanning ? (batchLabel ?? (aiPct !== null ? `scanning… ${aiPct}%` : "scanning…")) : "scan"}
             {scanning ? <Loader2 className="size-[18px] animate-spin" /> : <ArrowRight />}
           </button>
           <div className="flex items-center gap-1 text-body-sm text-muted" data-testid="scan-count-line">

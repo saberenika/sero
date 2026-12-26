@@ -5,7 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { ChevronsRight, Copy, PenLine, Play, RotateCcw, SpellCheck } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
-import { ScanProgress } from "./scan-progress";
+import { ScanProgress, type ScanProgressSignal } from "./scan-progress";
 import { Spinner } from "@/components/ui/spinner";
 import { Tooltip } from "@/components/ui/tooltip";
 import { Tabs } from "@/components/ui/tabs";
@@ -32,6 +32,8 @@ export interface ResultViewProps {
   result: DetectResult | null;
   /** "running" shows skeletons, "error" shows the error card. Default "done". */
   status?: "running" | "done" | "error";
+  /** Real progress of a running scan (absent in the hosted version, which estimates from the word count). */
+  progress?: ScanProgressSignal | null;
   error?: { code: string; message: string } | null;
   /** Extra tabs. A tab with a built-in key ("ai", "feedback", "plagiarism") replaces it. */
   tabs?: ResultTab[];
@@ -97,6 +99,7 @@ export function ResultView({
   text,
   result,
   status = "done",
+  progress,
   error,
   tabs = NO_TABS,
   aiSegments,
@@ -352,7 +355,7 @@ export function ResultView({
           />
         ) : null}
         <div ref={docRef} className="min-h-0 flex-1 lg:overflow-y-auto">
-          <ScanProgress running={status === "running"} words={scanWords} />
+          <ScanProgress running={status === "running"} words={scanWords} progress={progress} />
           <div className="mx-auto w-full max-w-[720px] px-6 pb-16 pt-8 sm:px-8 sm:pt-10">
             {documentHeader}
             {hz ? (

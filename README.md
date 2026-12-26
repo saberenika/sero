@@ -6,6 +6,7 @@ It also checks a text for copied passages and for invented sources, and it gives
 from a local language model.
 
 - Detector: the open Vanguard model with calibrated thresholds.
+- Live: [sero-samuelaberenikas-projects.vercel.app](https://sero-samuelaberenikas-projects.vercel.app) (web on Vercel, engine on a private host behind a shared-secret tunnel; deployment notes in `docs/DEPLOY.md`).
 - Benchmark: AUROC 0.958 on 11,315 texts (5,442 human, 5,873 AI from 20 models).
 - High-confidence AI verdicts on human texts: 0.9%.
 - Local version: no account, no upload to a cloud service, no API key.

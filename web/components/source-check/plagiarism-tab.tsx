@@ -12,8 +12,8 @@ import type { MissingCitation, PlagiarismResult, PlagSource } from "@/lib/source
 import { CopyCitation } from "./copy-citation";
 import { ErrorCard, MarkedExcerpt, NotInstalled, TabHeader, Working, hostOf, useScrollIntoView, useSourceCheckFeature } from "./parts";
 
-export const PLAG_FILL = "#FBE4DF";
-export const PLAG_LINE = "#E06E5C";
+export const PLAG_FILL = "var(--color-red-50)";
+export const PLAG_LINE = "var(--c-medium-red)";
 
 const MISSING_TITLE: Record<string, string> = {
   copied_without_citation: "Matches a source, but has no citation",
@@ -148,7 +148,7 @@ function PlagiarismResultView({
 
   return (
     <div className="flex flex-col gap-6 px-6 py-5" data-testid="plagiarism-result">
-      <TabHeader title="Plagiarism" report={() => plagiarismReport(ctx.text, d)} fileName="gpthero-plagiarism-report.txt" />
+      <TabHeader title="Plagiarism" report={() => plagiarismReport(ctx.text, d)} fileName="sero-plagiarism-report.txt" />
 
       <div className="flex items-center gap-5">
         <RingGauge value={sim / 100} color={PLAG_LINE} size={72} stroke={7} track="#F3F3F3" />
@@ -218,11 +218,11 @@ function SourceCard({ s, n, active, onShow }: { s: PlagSource; n: number; active
       data-source={s.id}
       className={cn(
         "rounded-xl border-2 bg-white p-5 transition-colors",
-        active ? "border-[#E06E5C]" : "border-line",
+        active ? "border-[var(--c-medium-red)]" : "border-line",
       )}
     >
       <div className="flex min-w-0 items-start gap-2.5">
-        <span className="mt-0.5 shrink-0 rounded bg-[#FBE4DF] px-1.5 text-[14px] leading-6 text-ink">[{n}]</span>
+        <span className="mt-0.5 shrink-0 rounded bg-[var(--color-red-50)] px-1.5 text-[14px] leading-6 text-ink">[{n}]</span>
         <div className="min-w-0 flex-1">
           <a
             href={s.url}

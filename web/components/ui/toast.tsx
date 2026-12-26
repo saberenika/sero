@@ -18,7 +18,7 @@ interface ToastItem extends ToastOptions {
 
 const Ctx = createContext<{ toast: (t: ToastOptions) => void }>({ toast: () => {} });
 
-/** Toasts at the top right (320px, slide in from the right, auto-close 5 s). */
+/** Toasts at the top right (340px): cobalt popover, 18px corner, hairline ring, 0.3s spring in, auto-close 5 s. */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const seq = useRef(0);
@@ -30,7 +30,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={{ toast }}>
       {children}
-      <div className="pointer-events-none fixed right-4 top-[68px] z-[300] flex w-[320px] max-w-[calc(100vw-32px)] flex-col gap-2" aria-live="polite">
+      <div className="pointer-events-none fixed right-4 top-[64px] z-[300] flex w-[340px] max-w-[calc(100vw-32px)] flex-col gap-2" aria-live="polite">
         {items.map((t) => (
           <ToastCard key={t.id} item={t} onClose={() => close(t.id)} />
         ))}
@@ -49,18 +49,16 @@ function ToastCard({ item, onClose }: { item: ToastItem; onClose: () => void }) 
   return (
     <div
       role={item.kind === "error" ? "alert" : "status"}
-      className={cn(
-        "pointer-events-auto relative flex min-h-16 items-start gap-3 overflow-hidden rounded-lg px-4 py-3 shadow-depth3 animate-toast-in",
-        item.kind === "error" ? "bg-red-50" : "bg-white",
-      )}
+      className="pointer-events-auto relative flex min-h-14 items-start gap-3 overflow-hidden rounded-[18px] bg-sand px-4 py-3 text-ink shadow-popover ring-1 ring-inset ring-[var(--c-popup-stroke)] animate-toast-in"
     >
       <Icon
         className={cn(
-          "mt-0.5 size-5 shrink-0",
-          item.kind === "error" ? "text-red-500" : item.kind === "success" ? "text-human-500" : "text-blue-400",
+          "mt-0.5 size-[18px] shrink-0",
+          item.kind === "error" ? "text-red-500" : item.kind === "success" ? "text-human-500" : "text-blue-500",
         )}
+        strokeWidth={1.5}
       />
-      <div className="min-w-0 flex-1 text-[14px] leading-5 text-ink">
+      <div className="min-w-0 flex-1 text-body-md leading-[1.5] text-ink">
         {item.message}
         {item.action ? (
           <button
@@ -69,18 +67,18 @@ function ToastCard({ item, onClose }: { item: ToastItem; onClose: () => void }) 
               item.action!.onClick();
               onClose();
             }}
-            className="mt-1 block font-semibold text-ink underline underline-offset-2 hover:opacity-80"
+            className="mt-1 block font-medium text-ink underline underline-offset-[3px] hover:opacity-80 focus-ring"
           >
             {item.action.label}
           </button>
         ) : null}
       </div>
-      <button type="button" onClick={onClose} aria-label="Close" className="text-muted hover:text-ink">
-        <X className="size-4" />
+      <button type="button" onClick={onClose} aria-label="Close" className="text-muted hover:text-ink focus-ring">
+        <X className="size-4" strokeWidth={1.5} />
       </button>
       {item.duration ? (
         <span
-          className="absolute bottom-0 left-0 h-[3px] w-full origin-left bg-black/10"
+          className="absolute bottom-0 left-0 h-[2px] w-full origin-left bg-[var(--c-line)]"
           style={{ animation: `toast-progress ${item.duration}ms linear forwards` }}
         />
       ) : null}

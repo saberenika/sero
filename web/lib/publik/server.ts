@@ -1,8 +1,8 @@
-// publik.server.ts — Sign in with publik, usage counting and publik API for GPTHero's hosted server.
+// publik.server.ts — Sign in with publik, usage counting and publik API for sero's hosted server.
 // Adapted from the reference module https://publikhq.com/sdk/publik.server.ts.md (read it before you change this file).
 // Changes from the reference, and only these:
-//   - APP_SLUG "gpthero", APP_VERSION from web/package.json, USES_AI true.
-//   - No module-global store: GPTHero has no database. Each request makes its own store (lib/publik/cookie-store.ts,
+//   - APP_SLUG "sero", APP_VERSION from web/package.json, USES_AI true.
+//   - No module-global store: sero has no database. Each request makes its own store (lib/publik/cookie-store.ts,
 //     an encrypted cookie) and passes it to every function here. A store holds one person only.
 //   - trackActive() takes a `defer` function for the network call (the route passes Next's `after`), because the
 //     cookie store must be written before the answer leaves, and the telemetry call must not hold the answer.
@@ -12,7 +12,7 @@
 import { createHmac } from "node:crypto";
 import pkg from "../../package.json";
 
-export const APP_SLUG = "gpthero";
+export const APP_SLUG = "sero";
 export const APP_VERSION: string = pkg.version;
 /** false: the app calls no model. It still signs people in and counts them. */
 export const USES_AI = true;
@@ -28,7 +28,7 @@ export interface PublikUser {
   installId: string; key: string; generation: number; claimed: boolean; checkedAt: number;
   hasPlan: boolean; topUpUrl: string | null; seenAt: number; eventAt: number; usage?: boolean;
 }
-/** Where the records live. GPTHero: one encrypted cookie per browser (cookie-store.ts), made for each request. */
+/** Where the records live. sero: one encrypted cookie per browser (cookie-store.ts), made for each request. */
 export interface PublikStore {
   get(userId: string): Promise<PublikUser | null>;
   set(userId: string, user: PublikUser): Promise<void>;
@@ -103,7 +103,7 @@ async function readWallet(key: string): Promise<{ wallet: Record<string, any> | 
 
 const claimedState = (u: PublikUser): UserState => ({ state: "claimed", hasPlan: u.hasPlan, topUpUrl: u.topUpUrl });
 
-/** The gate for one person. GPTHero calls it from /api/publik/state (and the engine proxy for a record to re-check). */
+/** The gate for one person. sero calls it from /api/publik/state (and the engine proxy for a record to re-check). */
 export async function ensureUser(store: PublikStore, userId: string): Promise<UserState> {
   try {
     let u = (await store.get(userId)) ?? (await provision(store, userId, 0));

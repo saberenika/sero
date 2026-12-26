@@ -12,14 +12,14 @@ function StoredPlagiarism({ ctx, data }: { ctx: ResultTabContext; data: Plagiari
   const { setMarks } = ctx;
   useEffect(() => {
     setMarks(
-      data.passages.map((p, i) => ({ start: p.start, end: p.end, color: "#FDF7F6", underline: "#E06E5C", id: `p-${i}`, label: "Matched an online source" })),
+      data.passages.map((p, i) => ({ start: p.start, end: p.end, color: "var(--color-red-50)", underline: "var(--c-medium-red)", id: `p-${i}`, label: "Matched an online source" })),
     );
   }, [data, setMarks]);
   const pct = percent(data.similarity);
   return (
     <div className="flex flex-col gap-5 p-6" data-testid="stored-plagiarism">
       <div className="flex items-center gap-4">
-        <RingGauge value={pct / 100} color="#E06E5C" size={88}>
+        <RingGauge value={pct / 100} color="var(--c-medium-red)" size={88}>
           <span className="text-[18px] font-semibold text-ink">{pct}%</span>
         </RingGauge>
         <div>
@@ -48,7 +48,7 @@ function StoredFeedback({ ctx, data }: { ctx: ResultTabContext; data: FeedbackRe
   return (
     <div className="flex flex-col gap-4 p-6" data-testid="stored-feedback">
       <div className="flex items-center gap-4">
-        <RingGauge value={data.score / 100} color="#1954E9" size={88}>
+        <RingGauge value={data.score / 100} color="var(--color-blue-500)" size={88}>
           <span className="text-[18px] font-semibold text-ink">{Math.round(data.score)}</span>
         </RingGauge>
         <p className="text-[14px] leading-6 text-ink">{data.summary}</p>

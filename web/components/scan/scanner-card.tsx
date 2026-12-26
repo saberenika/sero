@@ -178,7 +178,7 @@ export function ScannerCard({
     <div ref={rootRef} className={cn("flex w-full flex-col", className)}>
       <div
         className={cn(
-          "w-full rounded-2xl bg-white shadow-depth4 transition-shadow",
+          "w-full rounded-[18px] bg-white ring-1 ring-inset ring-[var(--c-stroke)]",
           dragOver && "ring-2 ring-blue-400 ring-offset-2 ring-offset-sand",
         )}
         onDragOver={(e) => {
@@ -197,7 +197,7 @@ export function ScannerCard({
       >
         <Tabs
           ariaLabel="Scanner mode"
-          className="overflow-hidden rounded-t-2xl max-lg:h-auto max-lg:min-h-14"
+          className="max-lg:h-auto max-lg:min-h-14"
           value={mode}
           onChange={(k) => {
             setMode(k as ScanKind);
@@ -241,7 +241,7 @@ export function ScannerCard({
                 <span className="text-[14px] leading-7 text-placeholder">Paste your text or</span>
                 <button
                   type="button"
-                  className="pointer-events-auto inline-flex h-[26px] items-center gap-1 rounded-full bg-gray-75/50 px-3 text-label-xs text-ink transition-colors hover:bg-[#d1d5db] focus-ring"
+                  className="pointer-events-auto inline-flex h-7 items-center gap-1 rounded-[11px] bg-sand px-2.5 text-label-sm text-ink ring-1 ring-inset ring-[var(--c-stroke)] hover:bg-sand-dark focus-ring"
                   onClick={() => inputRef.current?.click()}
                 >
                   <Upload className="size-3.5" strokeWidth={1.75} aria-hidden />
@@ -281,7 +281,7 @@ export function ScannerCard({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 px-6 pb-3 pt-2 sm:px-8">
-            <span className="mr-0.5 text-[14px] leading-5 text-muted">Examples:</span>
+            <span className="mr-0.5 text-label-md text-muted">examples</span>
             {chips.length === 0 && !chipsError ? (
               <span className="h-7 w-48 rounded-lg bg-gray-50 animate-pulse-soft" aria-hidden />
             ) : null}
@@ -306,7 +306,7 @@ export function ScannerCard({
           </div>
 
 
-          <div className="flex flex-col gap-3 border-t border-line px-6 py-4 sm:min-h-[77px] sm:flex-row sm:items-center sm:gap-3 sm:px-8">
+          <div className="flex flex-col gap-3 border-t border-line px-6 py-4 sm:min-h-[72px] sm:flex-row sm:items-center sm:gap-3 sm:px-8">
             <div className="flex items-center gap-3">
               <span
                 className={cn("text-body-sm tabular-nums lg:hidden xl:inline", overLimit ? "font-semibold text-red-500" : "text-muted")}
@@ -331,11 +331,11 @@ export function ScannerCard({
                   disabled={busy || !!file}
                   onClick={() => inputRef.current?.click()}
                   icon={<Upload className="size-4" strokeWidth={1.75} aria-hidden />}
-                  className="px-5 text-[15px] disabled:opacity-60"
+                  className="disabled:opacity-60"
                 >
                   Upload PDF
                 </Button>
-                <Button data-testid="scan-button" variant="dark" size="lg" onClick={scan} loading={busy} arrow={!busy} className="min-w-[103px] px-5 text-[15px]">
+                <Button data-testid="scan-button" variant="dark" size="lg" onClick={scan} loading={busy} arrow={!busy} className="min-w-[100px]">
                   {busy ? "Scanning" : "Scan"}
                 </Button>
               </div>

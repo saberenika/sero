@@ -59,7 +59,7 @@ async function post(path: string, json: unknown, signal?: AbortSignal): Promise<
     });
   } catch (e) {
     if ((e as Error).name === "AbortError") throw e;
-    throw new EngineError(0, "network_error", "GPTHero could not reach the engine.");
+    throw new EngineError(0, "network_error", "sero could not reach the engine.");
   }
   if (!res.ok) throw await errorFrom(res);
   return res;
@@ -81,10 +81,10 @@ export function studioError(e: unknown): string {
           : "The local model took too long to answer. Try a shorter text.";
       case "llm_bad_json":
         return isHostedClient()
-          ? "The language model returned an answer that GPTHero could not read. Try again."
-          : "The local model returned an answer that GPTHero could not read. Try again.";
+          ? "The language model returned an answer that sero could not read. Try again."
+          : "The local model returned an answer that sero could not read. Try again.";
       case "engine_unreachable":
-        return isHostedClient() ? e.message : "The GPTHero engine is not running. Start it with engine/run.sh.";
+        return isHostedClient() ? e.message : "The sero engine is not running. Start it with engine/run.sh.";
       case "text_too_short":
         return "Enter at least 250 characters.";
       default:

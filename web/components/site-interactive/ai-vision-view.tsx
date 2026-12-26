@@ -11,7 +11,7 @@ import { SOURCE_NAME, type Agg, type Loaded, type SourceKey, type TopPost } from
 const MIN_CHART_DAYS = 3;
 
 const pct = (a: Agg | null | undefined, d = 1) => (a && a.rate != null ? (a.rate * 100).toFixed(d) + "%" : "n/a");
-const COLORS: Record<SourceKey, string> = { bluesky: "#1954e9", hackernews: "#e5703a" };
+const COLORS: Record<SourceKey, string> = { bluesky: "var(--color-blue-500)", hackernews: "#e5703a" };
 const ago = (iso: string) => {
   const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
   if (s < 90) return "just now";
@@ -70,7 +70,7 @@ export function AiVisionView({ data }: { data: Loaded }) {
           of {source === "all" ? "sampled posts are" : `sampled ${SOURCE_NAME[source]} posts are`} AI.
         </h1>
         <p className="mx-auto mt-5 max-w-[600px] text-[18px] leading-6 text-muted">
-          GPTHero scores a small stream of new public posts with its open detector. The numbers come from a small sample of{" "}
+          sero scores a small stream of new public posts with its open detector. The numbers come from a small sample of{" "}
           {s.total.scanned.toLocaleString("en-US")} posts, not a census.
           {mode === "snapshot" ? " You see the saved snapshot, because the live sampler is not running." : ""}
         </p>
@@ -103,7 +103,7 @@ export function AiVisionView({ data }: { data: Loaded }) {
       {/* numbers */}
       <section className="container-page mt-20 py-12">
         <h2 className="text-center text-[30px] font-bold leading-9 text-ink">What the sample shows</h2>
-        <p className="mx-auto mt-3 max-w-[560px] text-center text-muted">Counts come from the sampler running on this GPTHero install. Nothing is estimated for other sites.</p>
+        <p className="mx-auto mt-3 max-w-[560px] text-center text-muted">Counts come from the sampler running on this sero install. Nothing is estimated for other sites.</p>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {[
             ["Texts scanned", s.total.scanned.toLocaleString(), "text-ink"],
@@ -126,7 +126,7 @@ export function AiVisionView({ data }: { data: Loaded }) {
           <div className="h-[280px]" data-testid="ai-chart">
             <ResponsiveContainer width="100%" height="100%" minWidth={240} minHeight={200}>
               <LineChart data={s.series} margin={{ left: -10, right: 10, top: 8 }}>
-                <CartesianGrid stroke="#e9e9e9" vertical={false} />
+                <CartesianGrid stroke="var(--c-elevated)" vertical={false} />
                 <XAxis dataKey="day" tick={{ fontSize: 11 }} />
                 <YAxis tickFormatter={(v) => `${Math.round(Number(v) * 100)}%`} domain={[0, (m: number) => Math.max(0.2, Math.ceil(m * 10) / 10)]} tick={{ fontSize: 11 }} />
                 <Tooltip formatter={(v) => (v == null ? "n/a" : `${(Number(v) * 100).toFixed(1)}%`)} />

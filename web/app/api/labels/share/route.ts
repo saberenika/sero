@@ -1,5 +1,5 @@
 // POST /api/labels/share: a person said "Yes, share it" after a scan. The text, their answer and the detector result
-// go to GPTHero's public labels table in the publik database (migration 0159, function gpthero_add_label).
+// go to sero's public labels table in the publik database (migration 0159, function gpthero_add_label).
 // Hosted version only, and only for a signed-in person. Without the store settings (GPTHERO_LABELS_URL,
 // GPTHERO_LABELS_ANON_KEY, GPTHERO_LABELS_SECRET) the route answers 204 and keeps nothing.
 import type { NextRequest } from "next/server";

@@ -96,7 +96,7 @@ export function ImproveCard({
           <span
             role="tab"
             aria-selected
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#FBF1D0] px-3 text-[14px] text-ink shadow-depth2"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--color-ai-100)] px-3 text-[14px] text-ink shadow-depth2"
           >
             {toolIcon ?? <Sparkle className="size-4 text-[#E3B341]" strokeWidth={1.75} aria-hidden />}
             {toolLabel}
@@ -132,7 +132,7 @@ export function ImproveCard({
               <span className="text-[14px] leading-7 text-placeholder">Paste your text or</span>
               <button
                 type="button"
-                className="pointer-events-auto inline-flex h-[26px] items-center gap-1 rounded-full bg-gray-75/50 px-3 text-label-xs text-ink transition-colors hover:bg-[#d1d5db] focus-ring"
+                className="pointer-events-auto inline-flex h-[26px] items-center gap-1 rounded-full bg-gray-75/50 px-3 text-label-xs text-ink transition-colors hover:bg-[var(--c-elevated)] focus-ring"
                 onClick={() => inputRef.current?.click()}
               >
                 <Upload className="size-3.5" strokeWidth={1.75} aria-hidden />
@@ -182,7 +182,7 @@ export function ImproveCard({
                 setTitle(ex.title);
                 setError(null);
               }}
-              className="inline-flex h-7 items-center rounded-md bg-[#FBF1D0] px-2 text-[14px] text-ink transition-colors hover:bg-[#F6E4A8] focus-ring disabled:opacity-50"
+              className="inline-flex h-7 items-center rounded-md bg-[var(--color-ai-100)] px-2 text-[14px] text-ink transition-colors hover:bg-[#F6E4A8] focus-ring disabled:opacity-50"
               data-example={ex.key}
             >
               {ex.label}

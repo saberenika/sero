@@ -7,7 +7,7 @@ export const WritingStudioClient = dynamic(() => import("./studio").then((m) => 
   ssr: false,
   loading: () => (
     <div className="flex h-dvh flex-col bg-white" aria-busy="true" aria-label="Loading the editor">
-      <div className="h-16 border-b border-line bg-[#FBFAF8]" />
+      <div className="h-16 border-b border-line bg-[var(--c-surface)]" />
       <div className="flex flex-1">
         <div className="flex-1 px-10 pt-12">
           <div className="mx-auto max-w-[680px] space-y-3">

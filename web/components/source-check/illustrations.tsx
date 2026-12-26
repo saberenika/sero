@@ -134,16 +134,16 @@ export function WriterArt() {
   return (
     <svg viewBox="0 0 160 150" className="h-[150px] w-auto" aria-hidden>
       <path d="M22 132h116l-14 14H36z" fill="#FFFFFF" />
-      <ellipse cx="80" cy="118" rx="58" ry="24" fill="#F3D98C" />
-      <rect x="22" y="112" width="116" height="20" fill="#F3D98C" />
-      <path d="M48 62c0-24 14-40 32-40s32 16 32 40c0 16-6 26-12 32H60c-6-6-12-16-12-32z" fill="#2B2321" />
+      <ellipse cx="80" cy="118" rx="58" ry="24" fill="var(--color-ai-200)" />
+      <rect x="22" y="112" width="116" height="20" fill="var(--color-ai-200)" />
+      <path d="M48 62c0-24 14-40 32-40s32 16 32 40c0 16-6 26-12 32H60c-6-6-12-16-12-32z" fill="var(--c-ink)" />
       <ellipse cx="80" cy="64" rx="22" ry="25" fill="#9B6A4E" />
-      <circle cx="72" cy="62" r="2" fill="#2B2321" />
-      <circle cx="88" cy="62" r="2" fill="#2B2321" />
-      <path d="M74 74q6 4 12 0" stroke="#2B2321" strokeWidth="2" fill="none" />
-      <path d="M58 40q22-20 44 0" fill="#2B2321" />
+      <circle cx="72" cy="62" r="2" fill="var(--c-ink)" />
+      <circle cx="88" cy="62" r="2" fill="var(--c-ink)" />
+      <path d="M74 74q6 4 12 0" stroke="var(--c-ink)" strokeWidth="2" fill="none" />
+      <path d="M58 40q22-20 44 0" fill="var(--c-ink)" />
       <rect x="54" y="118" width="22" height="10" rx="5" fill="#9B6A4E" />
-      <path d="M74 120l14-30" stroke="#D8453E" strokeWidth="3" strokeLinecap="round" />
+      <path d="M74 120l14-30" stroke="var(--c-red)" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );
 }
@@ -153,14 +153,14 @@ export function EducatorArt() {
     <svg viewBox="0 0 180 150" className="h-[150px] w-auto" aria-hidden>
       <rect x="10" y="10" width="160" height="104" rx="3" fill="#4A4646" />
       <path d="M56 150v-38c0-12 10-20 24-20s24 8 24 20v38z" fill="#9FD3A9" />
-      <circle cx="80" cy="64" r="20" fill="#FBE1D0" />
+      <circle cx="80" cy="64" r="20" fill="var(--color-orange-100)" />
       <path d="M60 60q2-22 20-22t20 22q-6-10-20-10t-20 10z" fill="#B98559" />
-      <circle cx="73" cy="64" r="2" fill="#2B2321" />
-      <circle cx="87" cy="64" r="2" fill="#2B2321" />
-      <path d="M50 112l30 8 30-8v30l-30 8-30-8z" fill="#D8453E" />
+      <circle cx="73" cy="64" r="2" fill="var(--c-ink)" />
+      <circle cx="87" cy="64" r="2" fill="var(--c-ink)" />
+      <path d="M50 112l30 8 30-8v30l-30 8-30-8z" fill="var(--c-red)" />
       <path d="M80 120v30" stroke="#A32D28" strokeWidth="2" />
-      <path d="M118 96q14-6 22-20" stroke="#FBE1D0" strokeWidth="9" strokeLinecap="round" fill="none" />
-      <circle cx="150" cy="128" r="12" fill="#D8453E" />
+      <path d="M118 96q14-6 22-20" stroke="var(--color-orange-100)" strokeWidth="9" strokeLinecap="round" fill="none" />
+      <circle cx="150" cy="128" r="12" fill="var(--c-red)" />
       <path d="M150 116q2-6 6-6" stroke="#5B8A3A" strokeWidth="3" fill="none" />
     </svg>
   );
@@ -169,9 +169,9 @@ export function EducatorArt() {
 export function ResearcherArt() {
   return (
     <svg viewBox="0 0 170 150" className="h-[150px] w-auto" aria-hidden>
-      <path d="M30 150c0-40 22-62 56-62s56 22 56 62z" fill="#F4F4F4" />
+      <path d="M30 150c0-40 22-62 56-62s56 22 56 62z" fill="var(--c-quiet)" />
       <path d="M78 96l8 30 8-30z" fill="#5E7FA6" />
-      <path d="M44 120c-12-20-18-48-14-70" stroke="#F4F4F4" strokeWidth="22" strokeLinecap="round" fill="none" />
+      <path d="M44 120c-12-20-18-48-14-70" stroke="var(--c-quiet)" strokeWidth="22" strokeLinecap="round" fill="none" />
       <rect x="18" y="16" width="26" height="34" rx="6" fill="#7DBF98" />
       <rect x="22" y="8" width="18" height="10" rx="2" fill="#DDEEE4" />
       <circle cx="31" cy="54" r="9" fill="#E7B27A" />
@@ -179,8 +179,8 @@ export function ResearcherArt() {
       <path d="M64 52q4-28 30-26t24 26q-12-12-28-10t-26 10z" fill="#3A2522" />
       <circle cx="116" cy="30" r="10" fill="#3A2522" />
       <rect x="70" y="54" width="42" height="14" rx="7" fill="#FFFFFF" stroke="#C8D1DA" strokeWidth="2" />
-      <circle cx="82" cy="61" r="2" fill="#2B2321" />
-      <circle cx="100" cy="61" r="2" fill="#2B2321" />
+      <circle cx="82" cy="61" r="2" fill="var(--c-ink)" />
+      <circle cx="100" cy="61" r="2" fill="var(--c-ink)" />
     </svg>
   );
 }
@@ -191,7 +191,7 @@ export function CreatorArt() {
       <rect x="2" y="2" width="166" height="126" rx="4" fill="#FFFFFF" stroke="#D5D9E6" strokeWidth="2" />
       <rect x="12" y="12" width="106" height="78" fill="#E4E9F6" />
       <path d="M44 90c0-18 10-26 21-26s21 8 21 26z" fill="#9AA9B8" />
-      <circle cx="65" cy="46" r="14" fill="#FBE1D0" />
+      <circle cx="65" cy="46" r="14" fill="var(--color-orange-100)" />
       <path d="M51 44q2-18 14-18t14 18q-6-8-14-8t-14 8z" fill="#3A3A3A" />
       <rect x="12" y="96" width="76" height="3" fill="#B8BCC8" />
       <rect x="12" y="104" width="76" height="3" fill="#B8BCC8" />
@@ -268,7 +268,7 @@ export function AiHighlightMockup() {
         </MiniRing>
         <div className="text-[13px] leading-6 text-ink">
           <p>
-            GPTHero is <span className="underline">fairly sure</span>
+            sero is <span className="underline">fairly sure</span>
           </p>
           <p>
             this text is <span className="rounded-full bg-[#FDF0CF] px-2 py-0.5">AI generated</span>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowRight, FileClock, Loader2, PenLine } from "lucide-react";
-import { GPTHeroMark } from "@/components/site/wordmark";
+import { SeroMark } from "@/components/site/wordmark";
 import { getReplay, listReplays, studioError } from "@/lib/writing-studio/api";
 import { clearDraft } from "@/lib/writing-studio/draft";
 import type { ReplayRecord, ReplaySummary } from "@/lib/writing-studio/types";
@@ -50,9 +50,9 @@ export function ReportById({ id, shared = false }: { id: string; shared?: boolea
 function Shell({ children, title = "Writing Report" }: { children: React.ReactNode; title?: string }) {
   return (
     <div className="flex min-h-dvh flex-col bg-sand">
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-[#FBFAF8] px-4 sm:px-6">
+      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-[var(--c-surface)] px-4 sm:px-6">
         <Link href="/authorship" className="flex items-center gap-2 rounded-md p-1 text-[14px] font-medium text-ink hover:bg-black/5">
-          <GPTHeroMark className="size-6" /> GPTHero {title}
+          <SeroMark className="size-6" /> sero {title}
         </Link>
       </header>
       <main className="flex-1 px-4 py-10 sm:px-6">{children}</main>
@@ -60,7 +60,7 @@ function Shell({ children, title = "Writing Report" }: { children: React.ReactNo
   );
 }
 
-/** All saved replays of this GPTHero engine, newest first; open one, or start writing. */
+/** All saved replays of this sero engine, newest first; open one, or start writing. */
 export function ReplayList({ title = "Writing Report" }: { title?: string }) {
   const router = useRouter();
   const [list, setList] = useState<ReplaySummary[] | null>(null);
@@ -77,7 +77,7 @@ export function ReplayList({ title = "Writing Report" }: { title?: string }) {
         <div className="flex flex-wrap items-end gap-4">
           <div className="flex-1">
             <h1 className="text-[28px] font-semibold tracking-[-0.5px] text-ink">Writing replays</h1>
-            <p className="mt-1 text-[14px] text-muted">Every document written in the GPTHero editor keeps a replay. Open one to see its Writing Report.</p>
+            <p className="mt-1 text-[14px] text-muted">Every document written in the sero editor keeps a replay. Open one to see its Writing Report.</p>
           </div>
           <button
             type="button"
@@ -117,7 +117,7 @@ export function ReplayList({ title = "Writing Report" }: { title?: string }) {
               <Loader2 className="size-4 animate-spin" /> Loading
             </p>
           ) : null}
-          {list && !list.length ? <p className="p-6 text-[14px] text-muted">No replays yet. Start writing and GPTHero records the process as you type.</p> : null}
+          {list && !list.length ? <p className="p-6 text-[14px] text-muted">No replays yet. Start writing and sero records the process as you type.</p> : null}
           {list?.length ? (
             <ul className="divide-y divide-line" data-replay-list>
               {list.map((r) => (

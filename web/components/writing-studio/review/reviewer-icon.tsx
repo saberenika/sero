@@ -44,11 +44,11 @@ const ICONS: Record<string, LucideIcon> = {
 const TINTS: Record<string, string> = {
   Professional: "#DCE3F5",
   Academic: "#D9E4D6",
-  "Exam types": "#F4E6C8",
+  "Exam types": "var(--color-ai-100)",
   Custom: "#EDE3F6",
 };
 
-/** Round tile with the reviewer's icon (GPTHero uses icons, not portraits). */
+/** Round tile with the reviewer's icon (sero uses icons, not portraits). */
 export function ReviewerIcon({ reviewer, size = 40, className }: { reviewer: Pick<Reviewer, "icon" | "category">; size?: number; className?: string }) {
   const Icon = ICONS[reviewer.icon ?? ""] ?? Sparkles;
   return (

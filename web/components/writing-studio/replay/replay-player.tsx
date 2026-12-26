@@ -144,14 +144,14 @@ export const ReplayPlayer = forwardRef<PlayerHandle, { rec: ReplayRecord; a: Rep
                 >
                   <XAxis dataKey="x" type="number" domain={[0, D]} hide />
                   <YAxis domain={[0, 2.2]} hide />
-                  <Bar dataKey="edits" fill="#8DA6EE" isAnimationActive={false} barSize={Math.max(2, 600 / Math.max(1, bins.length) - 1)} />
-                  <Scatter data={scatter} dataKey="y" fill="#E5B92F" shape="circle" isAnimationActive={false} />
+                  <Bar dataKey="edits" fill="var(--color-blue-300)" isAnimationActive={false} barSize={Math.max(2, 600 / Math.max(1, bins.length) - 1)} />
+                  <Scatter data={scatter} dataKey="y" fill="var(--c-orange)" shape="circle" isAnimationActive={false} />
                   {a.sessionMarks.slice(1).map((s) => (
-                    <ReferenceLine key={s.session} x={s.x} stroke="#9CA3AF" strokeDasharray="3 3" />
+                    <ReferenceLine key={s.session} x={s.x} stroke="var(--c-muted)" strokeDasharray="3 3" />
                   ))}
-                  <ReferenceLine x={x} stroke="#1954E9" strokeWidth={2} />
+                  <ReferenceLine x={x} stroke="var(--color-blue-500)" strokeWidth={2} />
                   <Tooltip
-                    cursor={{ stroke: "#DCDCDC" }}
+                    cursor={{ stroke: "var(--c-line)" }}
                     content={({ label }) => {
                       if (label == null) return null;
                       const k = eventsBefore(a.vt, Number(label));
@@ -231,7 +231,7 @@ export const ReplayPlayer = forwardRef<PlayerHandle, { rec: ReplayRecord; a: Rep
                 setX(0);
                 setPlaying(true);
               }}
-              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-transparent bg-white px-3 text-[12px] font-medium text-ink [background:linear-gradient(#fff,#fff)_padding-box,linear-gradient(90deg,#E5B92F,#5984EF)_border-box]"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-transparent bg-white px-3 text-[12px] font-medium text-ink [background:linear-gradient(#fff,#fff)_padding-box,linear-gradient(90deg,var(--c-orange),var(--color-blue-500))_border-box]"
               data-testid="watch-60"
             >
               <Timer className="size-3.5" /> Watch in 60 s

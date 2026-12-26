@@ -1,19 +1,19 @@
 // Navigation data for the header, the mobile sheet and the footer.
-// Shared file (read-only for package agents). An href is a GPTHero route or one of the three outside links below.
+// Shared file (read-only for package agents). An href is a sero route or one of the three outside links below.
 
-/** publik made GPTHero. */
+/** publik made sero. */
 export const PUBLIK_URL = "https://publikhq.com";
 /** The source code. */
-export const REPO_URL = "https://github.com/Blueturboguy07/gpthero";
-/** publik's bug report form, with GPTHero selected. GPTHero has no contact form of its own. */
-export const BUG_REPORT_URL = "https://publikhq.com/report?app=gpthero";
+export const REPO_URL = "https://github.com/saberenika/sero";
+/** publik's bug report form, with sero selected. sero has no contact form of its own. */
+export const BUG_REPORT_URL = "https://publikhq.com/report?app=sero";
 
 export const TOP_LINKS = [
   { label: "The repo", href: REPO_URL },
   { label: "The creator", href: PUBLIK_URL },
 ];
 
-// GPTHero has no accounts: one button opens the app (the dashboard).
+// sero has no accounts: one button opens the app (the dashboard).
 export const ACCOUNT_LINKS = {
   bugReport: { label: "Report a bug", href: BUG_REPORT_URL },
   audience: { label: "For educators", href: "/educators" },

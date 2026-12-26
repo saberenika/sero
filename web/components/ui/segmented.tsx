@@ -11,9 +11,9 @@ export interface SegmentItem {
 }
 
 /**
- * Segmented control.
- * variant "track": sand track, white active thumb with depth1 (result panel).
- * variant "toggle": white track with 1px border.
+ * Segmented control, cobalt switcher recipe: quiet track with a hairline ring, 3.5px padding, 2px gap.
+ * The active segment inverts to ink with surface text. Both variants share the same recipe;
+ * "toggle" keeps the shorter 38px controls.
  */
 export function Segmented({
   items,
@@ -35,8 +35,8 @@ export function Segmented({
       role="tablist"
       aria-label={ariaLabel}
       className={cn(
-        "flex items-center gap-1 p-1",
-        variant === "track" ? "h-11 rounded-full bg-sand" : "rounded-lg border border-line bg-white shadow-depth1",
+        "flex items-center gap-[2px] rounded-[11px] bg-sand p-[3.5px] ring-1 ring-inset ring-[var(--c-stroke)]",
+        variant === "track" ? "h-11" : "h-[40px]",
         className,
       )}
     >
@@ -50,13 +50,8 @@ export function Segmented({
             aria-selected={active}
             onClick={() => onChange(it.key)}
             className={cn(
-              "flex h-full flex-1 items-center justify-center gap-2 whitespace-nowrap px-3 text-[13px] max-sm:gap-1.5 max-sm:px-2 leading-5 transition-[background-color,color,box-shadow] focus-ring",
-              variant === "track" ? "rounded-full" : "h-[38px] rounded-md px-[18px] text-[14px]",
-              active
-                ? variant === "track"
-                  ? "bg-white font-medium text-ink shadow-depth1"
-                  : "bg-sand font-semibold text-ink"
-                : "font-medium text-muted hover:text-ink",
+              "flex h-full flex-1 items-center justify-center gap-[6px] whitespace-nowrap rounded-[9px] px-3 text-label-md max-sm:gap-1.5 max-sm:px-2 transition-[transform,opacity,background-color] duration-150 active:scale-[0.97] focus-ring",
+              active ? "bg-ink font-medium text-white" : "bg-transparent font-normal text-muted hover:text-ink",
             )}
           >
             {it.icon ? <span className={cn("flex [&_svg]:size-4", variant === "track" && "max-sm:hidden")}>{it.icon}</span> : null}

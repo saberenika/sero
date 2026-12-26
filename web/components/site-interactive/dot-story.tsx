@@ -12,8 +12,8 @@ const LG = (s: number) => Math.max(-6, Math.min(6, Math.log(Math.max(s, 1e-6) / 
 const sig = (l: number) => 1 / (1 + Math.exp(-l));
 const PTS = (data.points as [number, number][]).map(([s, a]) => [LG(s), a] as [number, number]); // [logit of score, isAi]
 const ROC = data.roc as [number, number, number][]; // [logit threshold, fpr, tpr] over all texts
-const HUMAN = "#38966d";
-const AI = "#e5b92f";
+const HUMAN = "var(--c-green)";
+const AI = "var(--c-orange)";
 const BINS = 36;
 
 const STEPS = [
@@ -189,7 +189,7 @@ function StepText({
       {eyebrow}
       <h2 className={h}>Putting it together</h2>
       <p className={p}>
-        A low line catches almost all AI text but flags many humans. A high line protects humans but lets AI text pass. GPTHero shows a probability and a confidence level instead of a hard yes or no, so you can judge the result.
+        A low line catches almost all AI text but flags many humans. A high line protects humans but lets AI text pass. sero shows a probability and a confidence level instead of a hard yes or no, so you can judge the result.
       </p>
       <div className="mt-5 rounded-xl border border-gray-700 bg-gray-900/60 p-4">
         <div className="text-xs text-gray-400">Accuracy at threshold {sig(threshold).toFixed(4)}</div>
@@ -300,7 +300,7 @@ function DotCanvas({ step, threshold, onThreshold }: { step: number; threshold: 
       ctx.moveTo(pad.l, base);
       ctx.lineTo(sz.w - pad.r, base);
       ctx.stroke();
-      ctx.fillStyle = "#9ca3af";
+      ctx.fillStyle = "var(--c-muted)";
       ctx.font = "11px Inter, sans-serif";
       ctx.textAlign = "center";
       for (const v of [-6, -3, 0, 3, 6]) ctx.fillText(sig(v).toFixed(3), xs(v), base + 16);
@@ -325,7 +325,7 @@ function DotCanvas({ step, threshold, onThreshold }: { step: number; threshold: 
         const wrong = line && ((a === 0 && s >= t) || (a === 1 && s < t));
         if ((pass === 1) !== wrong) continue;
         ctx.globalAlpha = p[i * 3 + 2];
-        ctx.fillStyle = st < 2 ? (st === 1 && i === 0 ? "#818cf8" : "#9ca3af") : a ? AI : HUMAN;
+        ctx.fillStyle = st < 2 ? (st === 1 && i === 0 ? "#818cf8" : "var(--c-muted)") : a ? AI : HUMAN;
         ctx.beginPath();
         ctx.arc(p[i * 3], p[i * 3 + 1], wrong ? 3 : st === 1 && i === 0 ? 6 : 2.2, 0, 6.2832);
         ctx.fill();

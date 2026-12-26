@@ -6,8 +6,9 @@ import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 /**
- * Modal: white, radius 12px, depth2; overlay rgba(0,0,0,.3) + blur 4px.
- * Enter: scale .95 -> 1 and fade, 200ms. Esc and overlay click close it.
+ * Modal, cobalt dialog: 29px corner on the dialog surface, inset 2px stroke + 40px glow,
+ * over a 7px blurred veil. Enters with the 0.35s spring (0.8 -> 1, 0.06s delay).
+ * Esc and overlay click close it. Under 535px it docks as a bottom sheet.
  */
 export function Modal({
   open,
@@ -61,24 +62,32 @@ export function Modal({
 
   if (!open || typeof document === "undefined") return null;
   return createPortal(
-    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/30 backdrop-blur-[4px] animate-overlay-in" onClick={onClose} aria-hidden />
+    <div className="fixed inset-0 z-[200] flex items-end justify-center sm:items-center sm:p-4">
+      <div
+        className="absolute inset-0 animate-overlay-in backdrop-blur-[7px]"
+        style={{ background: "var(--c-backdrop)" }}
+        onClick={onClose}
+        aria-hidden
+      />
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
         style={{ maxWidth: width }}
-        className={cn("relative w-full rounded-xl bg-white px-6 py-8 shadow-depth2 animate-modal-in sm:px-12 sm:py-10", className)}
+        className={cn(
+          "relative max-h-[92vh] w-full animate-modal-in overflow-y-auto rounded-t-[29px] bg-sand p-[18px] text-ink shadow-modal ring-1 ring-inset ring-[var(--c-popup-stroke)] sm:rounded-[29px] sm:px-[22px] sm:py-[22px]",
+          className,
+        )}
       >
         {showClose ? (
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="absolute right-4 top-4 flex size-8 items-center justify-center rounded-full text-muted hover:bg-black/5 focus-ring"
+            className="absolute right-[14px] top-[14px] flex size-8 items-center justify-center rounded-[11px] text-muted hover:bg-sand-dark hover:text-ink focus-ring"
           >
-            <X className="size-5" />
+            <X className="size-[18px]" strokeWidth={1.5} />
           </button>
         ) : null}
         {children}

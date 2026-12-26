@@ -64,8 +64,8 @@ export function PlagiarismTab({ ctx }: { ctx: ResultTabContext }) {
         state.data.passages.map((p, i) => ({
           start: p.start,
           end: p.end,
-          color: "#FDF7F6",
-          underline: "#E06E5C",
+          color: "var(--color-red-50)",
+          underline: "var(--c-medium-red)",
           id: `p-${i}`,
           label: "Matched an online source",
         })),
@@ -99,7 +99,7 @@ export function PlagiarismTab({ ctx }: { ctx: ResultTabContext }) {
       <div className="flex flex-col items-start gap-3 p-6">
         <h2 className="text-[18px] font-semibold leading-7 text-ink">Plagiarism check</h2>
         <p className="text-[14px] leading-6 text-muted">
-          Search the web for passages of this text and show the matching sources. {isHostedClient() ? "The search runs on GPTHero's server" : "The search runs from this computer"} and takes about a minute.
+          Search the web for passages of this text and show the matching sources. {isHostedClient() ? "The search runs on sero's server" : "The search runs from this computer"} and takes about a minute.
         </p>
         {state.error ? <p className="text-body-sm font-semibold text-red-500">{state.error}</p> : null}
         <Button variant="dark" size="lg" arrow onClick={run}>
@@ -119,7 +119,7 @@ export function PlagiarismTab({ ctx }: { ctx: ResultTabContext }) {
   return (
     <div className="flex flex-col gap-5 p-6">
       <div className="flex items-center gap-4">
-        <RingGauge value={sim / 100} color="#E06E5C">
+        <RingGauge value={sim / 100} color="var(--c-medium-red)">
           <span className="text-[14px] font-medium text-red-400">{sim}%</span>
         </RingGauge>
         <div>

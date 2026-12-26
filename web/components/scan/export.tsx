@@ -13,7 +13,7 @@ export function reportText(text: string, result: DetectResult): string {
   const v = verdictFor(result);
   const pc = classPercents(d.class_probabilities);
   const lines = [
-    "GPTHero AI scan",
+    "sero AI scan",
     `Date: ${new Date().toISOString().slice(0, 16).replace("T", " ")}`,
     `Verdict: ${v.confidence === "uncertain" ? v.lead : `We are ${v.lead} ${v.before} ${v.phrase}`}`,
     `Chance the entire text is: AI ${pc.ai}% · Mixed ${pc.mixed}% · Human ${pc.human}%`,
@@ -22,7 +22,7 @@ export function reportText(text: string, result: DetectResult): string {
     "Sentences (P(AI) in context):",
     ...(result.sentences || []).map((s) => `[${String(pct(s.ai_probability)).padStart(3)}%]${s.highlight ? " *" : "  "} ${s.text}`),
     "",
-    `* = highlighted as likely AI. Scores come from the open Vanguard model, run ${isHostedClient() ? "by GPTHero through publik" : "locally by GPTHero"}.`,
+    `* = highlighted as likely AI. Scores come from the open Vanguard model, run ${isHostedClient() ? "by sero through publik" : "locally by sero"}.`,
     "",
     "--- Text ---",
     text,
@@ -54,7 +54,7 @@ export function ExportMenu({ text, result }: { text: string; result: DetectResul
   const copySummary = async () => {
     const d = result.document;
     const pc = classPercents(d.class_probabilities);
-    const summary = `GPTHero scan: ${d.class === "ai" ? "AI" : d.class === "mixed" ? "Mixed" : "Human"} (${d.confidence} confidence). AI ${pc.ai}% · Mixed ${pc.mixed}% · Human ${pc.human}%. ${result.stats?.words ?? ""} words.`;
+    const summary = `sero scan: ${d.class === "ai" ? "AI" : d.class === "mixed" ? "Mixed" : "Human"} (${d.confidence} confidence). AI ${pc.ai}% · Mixed ${pc.mixed}% · Human ${pc.human}%. ${result.stats?.words ?? ""} words.`;
     try {
       await navigator.clipboard.writeText(summary);
       toast({ kind: "success", message: "Summary copied." });
@@ -82,7 +82,7 @@ export function ExportMenu({ text, result }: { text: string; result: DetectResul
               type="button"
               className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[14px] hover:bg-gray-50"
               onClick={() => {
-                download(`gpthero-report-${stamp}.txt`, reportText(text, result), "text/plain");
+                download(`sero-report-${stamp}.txt`, reportText(text, result), "text/plain");
                 setOpen(false);
               }}
             >
@@ -93,7 +93,7 @@ export function ExportMenu({ text, result }: { text: string; result: DetectResul
               type="button"
               className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[14px] hover:bg-gray-50"
               onClick={() => {
-                download(`gpthero-result-${stamp}.json`, JSON.stringify({ text, result }, null, 2), "application/json");
+                download(`sero-result-${stamp}.json`, JSON.stringify({ text, result }, null, 2), "application/json");
                 setOpen(false);
               }}
             >

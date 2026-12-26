@@ -1,9 +1,9 @@
 import { ArrowUp, Bold, Clipboard, Italic, Link2, MessageSquareText, Pause, Play, Redo2, Timer, Underline, Undo2 } from "lucide-react";
 import { DetectorRingIcon } from "@/components/scan/icons";
-import { GPTHeroMark } from "@/components/site/wordmark";
+import { SeroMark } from "@/components/site/wordmark";
 import { TypingGauge } from "../replay/report-parts";
 
-/** Hero mockup: the GPTHero editor in a browser frame with the AI scan side panel (own drawing, sample text). */
+/** Hero mockup: the sero editor in a browser frame with the AI scan side panel (own drawing, sample text). */
 export function AuthorshipHeroMockup() {
   return (
     <div className="mx-auto w-full max-w-[1376px] overflow-hidden rounded-2xl border border-line bg-white shadow-depth4" aria-hidden>
@@ -11,10 +11,10 @@ export function AuthorshipHeroMockup() {
         <span className="size-3 rounded-full bg-[#F26B5E]" />
         <span className="size-3 rounded-full bg-[#F6BE4F]" />
         <span className="size-3 rounded-full bg-[#5FC454]" />
-        <span className="mx-auto rounded-md bg-white px-10 py-0.5 text-[11px] text-muted">your-gpthero-server/authorship/write</span>
+        <span className="mx-auto rounded-md bg-white px-10 py-0.5 text-[11px] text-muted">your-sero-server/authorship/write</span>
       </div>
       <div className="flex items-center gap-3 border-b border-line px-5 py-2.5">
-        <GPTHeroMark className="size-5" />
+        <SeroMark className="size-5" />
         <span className="text-[13px] font-medium text-ink">Why our street needs the garden grant</span>
         <span className="flex-1" />
         <span className="flex items-center gap-1.5 rounded-full bg-green-75 px-2.5 py-0.5 text-[11px] font-medium text-green-600">
@@ -78,12 +78,12 @@ export function AuthorshipHeroMockup() {
   );
 }
 
-/** "In the GPTHero editor" card picture: the editor bar with the recording chip. */
+/** "In the sero editor" card picture: the editor bar with the recording chip. */
 export function EditorRecordingMockup() {
   return (
     <div className="w-full max-w-[420px] rounded-xl border border-line bg-white p-3 shadow-depth2" aria-hidden>
       <div className="flex items-center gap-2">
-        <GPTHeroMark className="size-5" />
+        <SeroMark className="size-5" />
         <span className="flex-1 truncate text-[13px] font-medium text-ink">Lab report: seed growth</span>
         <span className="rounded-md border border-line px-2 py-0.5 text-[11px] text-ink">Scan</span>
         <span className="rounded-md border border-line px-2 py-0.5 text-[11px] text-ink">Replay</span>
@@ -149,7 +149,7 @@ export function PlayerMockup() {
       <p className="truncate rounded bg-blue-100 px-1 text-[11px] text-ink">…whether it can afford not to.</p>
       <div className="mt-3 flex items-end gap-0.5">
         {[3, 6, 4, 8, 5, 2, 7, 9, 4, 3, 6, 8, 5, 4, 7, 3, 5, 6, 8, 4, 2, 6, 7, 5].map((h, i) => (
-          <span key={i} className="w-full rounded-sm bg-[#8DA6EE]" style={{ height: h * 3 }} />
+          <span key={i} className="w-full rounded-sm bg-[var(--color-blue-300)]" style={{ height: h * 3 }} />
         ))}
       </div>
       <div className="mt-1 h-1 rounded-full bg-blue-500" />

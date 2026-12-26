@@ -361,7 +361,7 @@ function EndResult({ run }: { run: HumanizerRun }) {
   const long = run.parts.length > 1;
   if (!rewrites) {
     title = run.outcome === "stopped" ? "Stopped" : "No better rewrite";
-    body = "GPTHero found no rewrite that reads more human. The text is not changed.";
+    body = "sero found no rewrite that reads more human. The text is not changed.";
   } else if (long && run.outcome !== "stopped") {
     // Each part has its own check. None of them checks the whole text.
     const failed = run.results.flatMap((r, i) => (r.class === "human" ? [] : [i + 1]));
@@ -370,7 +370,7 @@ function EndResult({ run }: { run: HumanizerRun }) {
     title = good ? `All ${run.parts.length} parts passed the AI check` : passed ? `${passed} of ${run.parts.length} parts passed the AI check` : "No part passed the AI check";
     body = good
       ? "Each part was checked on its own."
-      : `${partList(failed)} did not pass after ${MAX_ROUNDS} rounds. GPTHero kept the best version of ${failed.length === 1 ? "that part" : "those parts"}.`;
+      : `${partList(failed)} did not pass after ${MAX_ROUNDS} rounds. sero kept the best version of ${failed.length === 1 ? "that part" : "those parts"}.`;
     body += " Scan this version to check the whole text.";
   } else if (run.outcome === "human") {
     good = true;

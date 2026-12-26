@@ -3,9 +3,9 @@
 export function DetectorRingIcon({ className = "size-4" }: { className?: string }) {
   return (
     <svg viewBox="0 0 16 16" className={className} aria-hidden>
-      <circle cx="8" cy="8" r="6" fill="none" stroke="#E5B92F" strokeWidth="2" strokeDasharray="13 25" strokeLinecap="round" />
-      <circle cx="8" cy="8" r="6" fill="none" stroke="#38966D" strokeWidth="2" strokeDasharray="11 27" strokeDashoffset="-14" strokeLinecap="round" />
-      <circle cx="8" cy="8" r="6" fill="none" stroke="#685DAE" strokeWidth="2" strokeDasharray="8 30" strokeDashoffset="-27" strokeLinecap="round" />
+      <circle cx="8" cy="8" r="6" fill="none" stroke="var(--c-orange)" strokeWidth="2" strokeDasharray="13 25" strokeLinecap="round" />
+      <circle cx="8" cy="8" r="6" fill="none" stroke="var(--c-green)" strokeWidth="2" strokeDasharray="11 27" strokeDashoffset="-14" strokeLinecap="round" />
+      <circle cx="8" cy="8" r="6" fill="none" stroke="var(--c-purple)" strokeWidth="2" strokeDasharray="8 30" strokeDashoffset="-27" strokeLinecap="round" />
     </svg>
   );
 }
@@ -34,7 +34,7 @@ export function PlagiarismDocIcon({ className = "size-4" }: { className?: string
 
 export function FeedbackPenIcon({ className = "size-4" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 16 16" className={className} fill="none" stroke="#1954E9" strokeWidth="1.2" strokeLinejoin="round" aria-hidden>
+    <svg viewBox="0 0 16 16" className={className} fill="none" stroke="var(--color-blue-500)" strokeWidth="1.2" strokeLinejoin="round" aria-hidden>
       <path d="M10.5 2.5l3 3-7.5 7.5H3v-3z" />
       <path d="M9 4l3 3" />
     </svg>

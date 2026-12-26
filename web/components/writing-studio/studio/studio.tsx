@@ -26,7 +26,7 @@ import { Tabs } from "@/components/ui/tabs";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useToast } from "@/components/ui/toast";
 import { DetectorRingIcon, FeedbackPenIcon } from "@/components/scan/icons";
-import { GPTHeroMark } from "@/components/site/wordmark";
+import { SeroMark } from "@/components/site/wordmark";
 import { errorMessage, extract } from "@/lib/scan/engine";
 import { clearDraft, loadDraft, saveDraft, takeHandoff, titleFrom } from "@/lib/writing-studio/draft";
 import { ReplayRecorder } from "@/lib/writing-studio/recorder";
@@ -278,9 +278,9 @@ export function WritingStudio({
       <style>{EDITOR_CSS}</style>
       <div className={cn("flex min-h-0 flex-col bg-white", !embedded && "h-dvh", className)}>
         {!embedded ? (
-          <header className="flex h-16 shrink-0 items-center gap-3 border-b border-line bg-[#FBFAF8] px-4 sm:px-6">
+          <header className="flex h-16 shrink-0 items-center gap-3 border-b border-line bg-[var(--c-surface)] px-4 sm:px-6">
             <Link href={backHref} aria-label={backLabel} title={backLabel} className="flex items-center gap-2 rounded-md p-1 hover:bg-black/5 focus-ring">
-              <GPTHeroMark className="size-6" />
+              <SeroMark className="size-6" />
             </Link>
             <span className="text-muted" aria-hidden>
               ›
@@ -354,7 +354,7 @@ export function WritingStudio({
                   <button
                     type="button"
                     onClick={() => fileRef.current?.click()}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full bg-blue-100 px-3.5 text-[12px] font-medium text-blue-500 hover:bg-[#c5d4fa] focus-ring"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full bg-blue-100 px-3.5 text-[12px] font-medium text-blue-500 hover:bg-[var(--color-blue-200)] focus-ring"
                   >
                     {uploading ? <Loader2 className="size-3.5 animate-spin" /> : <Upload className="size-3.5" strokeWidth={2} />}
                     {uploading ? uploading : "Upload files"}
@@ -438,8 +438,8 @@ function RecordingChip({ recorder }: { recorder: ReplayRecorder | null }) {
     <Tooltip
       content={
         state === "error"
-          ? `The writing log could not be saved: ${recorder.error ?? "engine offline"}. GPTHero tries again on the next change.`
-          : (isHostedClient() ? "Writing Replay records your edits in this browser and saves them on GPTHero's server for a while." : "Writing Replay records your edits in this browser and saves them to your local GPTHero engine. Nothing leaves this computer.")
+          ? `The writing log could not be saved: ${recorder.error ?? "engine offline"}. sero tries again on the next change.`
+          : (isHostedClient() ? "Writing Replay records your edits in this browser and saves them on sero's server for a while." : "Writing Replay records your edits in this browser and saves them to your local sero engine. Nothing leaves this computer.")
       }
       width={260}
     >

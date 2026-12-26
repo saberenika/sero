@@ -8,7 +8,7 @@ import { contextAround, wordDiff } from "@/lib/writing-studio/diff";
 import type { Suggestion } from "@/lib/writing-studio/types";
 import { isHostedClient } from "@/lib/publik/client";
 
-export const GROUP_COLOR = { grammar: "#E06E5C", clarity: "#5984EF" } as const;
+export const GROUP_COLOR = { grammar: "var(--c-medium-red)", clarity: "var(--color-blue-500)" } as const;
 
 /** One suggestion: kind label, inline diff (struck-through removal, bold insertion), note, actions. */
 export const SuggestionCard = forwardRef<

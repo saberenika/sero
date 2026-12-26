@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * Ring gauge: 88px, 6px stroke, track #E9E9E9, arc in the class color,
+ * Ring gauge: 88px, 6px stroke, track var(--c-elevated), arc in the class color,
  * label inside. The arc draws from 0 to the value (score-draw animation).
  */
 export function RingGauge({
@@ -12,7 +12,7 @@ export function RingGauge({
   color,
   size = 88,
   stroke = 6,
-  track = "#E9E9E9",
+  track = "var(--c-elevated)",
   children,
   className,
   segments,

@@ -111,8 +111,8 @@ async function forward(req: NextRequest, path: string[], publikKey?: string): Pr
         error: {
           code: "engine_unreachable",
           message: isHosted()
-            ? "The GPTHero engine did not answer. Try again in a minute."
-            : `The GPTHero engine at ${ENGINE} did not answer. Start it with engine/run.sh.`,
+            ? "The sero engine did not answer. Try again in a minute."
+            : `The sero engine at ${ENGINE} did not answer. Start it with engine/run.sh.`,
           details: { cause: err.cause?.code || err.message },
         },
       },
@@ -208,7 +208,7 @@ async function publikDetect(
     const result: Record<string, unknown> = { document: b.document };
     for (const k of ["sentences", "paragraphs", "stats"]) if (b[k] !== undefined) result[k] = b[k];
     // publik's rule for apps: never show an amount of money on a screen. The charge stays in the server log.
-    console.info(`gpthero: detect request=${typeof b.request_id === "string" ? b.request_id : "-"} billed_seconds=${typeof b.billed_seconds === "number" ? b.billed_seconds : "-"} charge_micros=${typeof b.charge_micros === "number" ? b.charge_micros : "-"}`);
+    console.info(`sero: detect request=${typeof b.request_id === "string" ? b.request_id : "-"} billed_seconds=${typeof b.billed_seconds === "number" ? b.billed_seconds : "-"} charge_micros=${typeof b.charge_micros === "number" ? b.charge_micros : "-"}`);
     result.meta = {
       ...(b.meta && typeof b.meta === "object" ? b.meta : {}),
       ...(typeof b.request_id === "string" ? { request_id: b.request_id } : {}),
@@ -220,12 +220,12 @@ async function publikDetect(
     const t = topUpUrlFrom402(b);
     return { ok: false, status: 402, body: { error: { code: "insufficient_credit", message: t.message, inside_url: t.insideUrl, url: t.url } } };
   }
-  if (res.status === 401 || res.status === 403) return { ...fail(401, "sign_in_required", "Sign in with publik again to use GPTHero."), signedOut: true };
+  if (res.status === 401 || res.status === 403) return { ...fail(401, "sign_in_required", "Sign in with publik again to use sero."), signedOut: true };
   if (res.status === 400) {
     const short = /at least|too short|minimum/i.test(message ?? "");
     return fail(422, short ? "text_too_short" : "invalid_request", message ?? "publik refused this text.");
   }
-  if (res.ok) return fail(502, "engine_unreachable", "The publik detector sent an answer that GPTHero could not read.");
+  if (res.ok) return fail(502, "engine_unreachable", "The publik detector sent an answer that sero could not read.");
   return fail(502, "engine_unreachable", "The publik detector did not answer. Try again in a minute.");
 }
 

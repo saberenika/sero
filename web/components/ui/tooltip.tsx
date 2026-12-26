@@ -3,7 +3,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-/** Hover and focus tooltip (dark bubble, 12px). */
+/** Hover and focus tooltip: cobalt popover, 18px corner, quiet fill, hairline ring, 6px gap. */
 export function Tooltip({
   content,
   children,
@@ -37,8 +37,8 @@ export function Tooltip({
           id={id}
           style={{ width }}
           className={cn(
-            "pointer-events-none absolute left-1/2 z-[120] -translate-x-1/2 rounded-lg bg-gray-700 px-3 py-2 text-left text-[12px] font-normal leading-[18px] tracking-[0.2px] text-gray-50 shadow-depth3 animate-overlay-in",
-            side === "top" ? "bottom-full mb-2" : "top-full mt-2",
+            "pointer-events-none absolute left-1/2 z-[120] -translate-x-1/2 rounded-[11px] bg-sand px-3 py-2 text-left text-body-sm font-normal text-ink shadow-popover ring-1 ring-inset ring-[var(--c-popup-stroke)] animate-fade-in",
+            side === "top" ? "bottom-full mb-[6px]" : "top-full mt-[6px]",
           )}
         >
           {content}

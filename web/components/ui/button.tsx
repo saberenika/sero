@@ -5,17 +5,15 @@ import { cn } from "@/lib/cn";
 import { Spinner } from "./spinner";
 
 /*
-  Buttons (ui-spec.md section d).
-  variant:
-    dark      primary dark pill (#3B3A3B, hover #2A2A2A)
-    gradient  near-black gradient pill used on section CTAs
-    outline-green  audience pill (ring #A8CEBD, green text)
-    ghost     transparent pill, hover rgba(0,0,0,.05)
-    small-outline  24px outline pill
-    soft      26px grey pill ("Upload files")
-    green     filled brand green pill (mobile menu)
-    white     white pill with a hairline border
-  size: sm (32px), md (40px), lg (44px), xl (52px)
+  Buttons, cobalt design system.
+  One recipe: quiet fill, 1px inset hairline ring, 11px corner, 14.5px/500 monospace.
+  States speak through fill value and inversion, not colour or shadow.
+    dark / blue / green   primary: ink fill, surface text (inverts with the theme; never a blue fill)
+    gradient              same as dark: cobalt has no gradients
+    ghost                 transparent, hover fill
+    soft / white           quiet surface fill with a hairline ring
+    outline-green / small-outline  transparent with a hairline ring
+  Fill swaps instantly; only transform and opacity animate.
 */
 
 export type ButtonVariant =
@@ -31,33 +29,34 @@ export type ButtonVariant =
 export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";
 
 const base =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium select-none transition-[color,background-color,border-color,box-shadow,opacity] duration-150 ease-[cubic-bezier(.4,0,.2,1)] focus-ring disabled:pointer-events-none";
+  "inline-flex items-center justify-center gap-[6px] whitespace-nowrap font-medium select-none rounded-[11px] transition-[transform,opacity] duration-150 active:scale-[0.98] focus-ring disabled:pointer-events-none disabled:opacity-60";
+
+const ring = "ring-1 ring-inset ring-[var(--c-stroke)]";
 
 const variants: Record<ButtonVariant, string> = {
-  dark: "rounded-full bg-ink text-gray-50 ring-1 ring-inset ring-ink hover:bg-gray-600 hover:ring-gray-600 active:bg-gray-600 active:ring-2 disabled:bg-gray-100 disabled:text-muted disabled:ring-gray-100",
-  gradient:
-    "rounded-full text-gray-50 shadow-depth2 bg-[linear-gradient(180deg,#4a494a_0%,#232223_100%)] hover:bg-[linear-gradient(180deg,#3b3a3b_0%,#141414_100%)] disabled:bg-none disabled:bg-gray-100 disabled:text-muted",
-  "outline-green": "rounded-full bg-transparent text-green-500 ring-1 ring-inset ring-green-200 hover:bg-green-50",
-  ghost: "rounded-full bg-transparent text-ink hover:bg-black/5 active:ring-2 active:ring-inset active:ring-muted",
-  "small-outline": "rounded-full bg-transparent text-ink ring-1 ring-inset ring-black/20 hover:bg-black/5",
-  soft: "rounded-full bg-gray-75/50 text-ink hover:bg-[#d1d5db]",
-  green: "rounded-full bg-green-500 text-white ring-1 ring-inset ring-green-500 hover:bg-green-600",
-  white: "rounded-full bg-white text-ink ring-1 ring-inset ring-hairline hover:bg-gray-50",
-  blue: "rounded-full bg-blue-500 text-white hover:bg-blue-600",
+  dark: "bg-ink text-white hover:opacity-85 disabled:bg-sand disabled:text-muted disabled:opacity-100",
+  gradient: "bg-ink text-white hover:opacity-85 disabled:bg-sand disabled:text-muted disabled:opacity-100",
+  "outline-green": `bg-transparent text-ink ${ring} hover:bg-sand active:bg-sand-dark`,
+  ghost: "bg-transparent text-muted hover:bg-sand hover:text-ink active:bg-sand-dark",
+  "small-outline": `bg-transparent text-ink ${ring} hover:bg-sand`,
+  soft: `bg-sand text-ink ${ring} hover:bg-sand-dark`,
+  green: "bg-ink text-white hover:opacity-85",
+  white: `bg-sand text-ink ${ring} hover:bg-sand-dark`,
+  blue: "bg-ink text-white hover:opacity-85",
 };
 
 const sizes: Record<ButtonSize, string> = {
-  xs: "h-6 px-3 text-label-xs",
-  sm: "h-8 px-4 text-label-sm",
-  md: "h-10 px-5 text-button",
-  lg: "h-11 px-5 text-button",
-  xl: "h-[52px] px-6 text-button",
+  xs: "h-7 px-[10px] text-label-sm",
+  sm: "h-8 px-[13px] text-label-md",
+  md: "h-9 px-[13px] text-button",
+  lg: "h-10 px-[15px] text-button",
+  xl: "h-11 px-5 text-button",
 };
 
 // Fixed heights for variants that ignore the size scale.
 const fixedSize: Partial<Record<ButtonVariant, string>> = {
-  "small-outline": "h-6 px-3 text-label-xs",
-  soft: "h-[26px] px-3 text-label-xs gap-1",
+  "small-outline": "h-7 px-[10px] text-label-sm",
+  soft: "h-7 px-[10px] text-label-sm gap-1",
 };
 
 export interface ButtonOwnProps {
@@ -84,14 +83,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button
       ref={ref}
       type={type}
-      className={buttonClass(variant, size, cn(loading && "disabled:bg-ink disabled:text-gray-50 disabled:opacity-85 disabled:ring-ink", className))}
+      className={buttonClass(variant, size, className)}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...rest}
     >
       {icon}
       {children}
-      {loading ? <Spinner className="size-4" /> : arrow ? <ArrowRight className="size-5" strokeWidth={1.75} aria-hidden /> : null}
+      {loading ? <Spinner className="size-4" /> : arrow ? <ArrowRight className="size-[18px]" strokeWidth={1.5} aria-hidden /> : null}
     </button>
   );
 });
@@ -103,7 +102,7 @@ export function ButtonLink({ variant = "dark", size = "md", arrow, icon, classNa
     <Link href={href} className={buttonClass(variant, size, className)} {...rest}>
       {icon}
       {children}
-      {arrow ? <ArrowRight className="size-5" strokeWidth={1.75} aria-hidden /> : null}
+      {arrow ? <ArrowRight className="size-[18px]" strokeWidth={1.5} aria-hidden /> : null}
     </Link>
   );
 }

@@ -33,7 +33,7 @@ declare global {
 }
 
 export const UNREACHABLE = "publik is not reachable. Check your connection.";
-export const SIGN_IN_MESSAGE = "Sign in with publik to use GPTHero.";
+export const SIGN_IN_MESSAGE = "Sign in with publik to use sero.";
 
 let snap: PublikSnapshot = {
   hosted: false,

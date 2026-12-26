@@ -417,7 +417,7 @@ export function ReviewerCreator({ onSaved }: { onSaved: (r: Reviewer) => void })
       ) : null}
       <div className="mt-5 flex flex-wrap justify-center gap-2">
         {IDEAS.map((i) => (
-          <button key={i.label} type="button" onClick={() => setDesc(i.text)} className="h-9 rounded-full bg-[#E1E7F8] px-4 text-[14px] text-ink hover:bg-[#d4ddf5]">
+          <button key={i.label} type="button" onClick={() => setDesc(i.text)} className="h-9 rounded-full bg-[#E1E7F8] px-4 text-[14px] text-ink hover:bg-[var(--color-blue-100)]">
             {i.label}
           </button>
         ))}
@@ -433,7 +433,7 @@ export function ReviewerCreator({ onSaved }: { onSaved: (r: Reviewer) => void })
         </div>
         <div className="flex flex-col items-center justify-center rounded-xl bg-blue-50 p-4 text-center">
           <BookOpenCheck className="size-6 text-blue-500" strokeWidth={1.5} />
-          <p className="mt-2 text-[13px] text-ink">{isHostedClient() ? "Saved reviewers stay on GPTHero's server for a while." : "Saved reviewers stay in your local GPTHero engine."}</p>
+          <p className="mt-2 text-[13px] text-ink">{isHostedClient() ? "Saved reviewers stay on sero's server for a while." : "Saved reviewers stay in your local sero engine."}</p>
         </div>
       </div>
     </div>
@@ -579,7 +579,7 @@ export function ReviewerEditor({ initial, onBack, onSaved }: { initial: Reviewer
                 /* blocked */
               }
             }}
-            className="inline-flex h-10 items-center gap-1.5 rounded-full bg-blue-100 px-4 text-[14px] font-medium text-blue-600 hover:bg-[#c5d4fa]"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full bg-blue-100 px-4 text-[14px] font-medium text-blue-600 hover:bg-[var(--color-blue-200)]"
             data-share-link={shareLink(saved)}
             title="This link works on this server only."
           >

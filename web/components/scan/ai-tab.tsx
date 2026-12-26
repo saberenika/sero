@@ -53,8 +53,8 @@ export function vocabMarks(result: DetectResult): Mark[] {
     h.offsets.map(([start, end], k) => ({
       start,
       end,
-      color: "#D6E0FB",
-      underline: "#5984EF",
+      color: "var(--color-blue-100)",
+      underline: "var(--color-blue-500)",
       id: `v-${h.word}-${k}`,
       label: `${h.ratio.toFixed(1)}x more common in AI text`,
     })),
@@ -590,7 +590,7 @@ function ParagraphBreakdown({ ctx, paragraphs }: { ctx: ResultTabContext; paragr
                         style={{
                           flexGrow: Math.max(1, s.text.split(/\s+/).length),
                           flexBasis: 0,
-                          backgroundColor: imp.side === "ai" ? AI_SHADES[imp.level] : imp.side === "human" ? HUMAN_SHADES[imp.level] : "#E9E9E9",
+                          backgroundColor: imp.side === "ai" ? AI_SHADES[imp.level] : imp.side === "human" ? HUMAN_SHADES[imp.level] : "var(--c-elevated)",
                         }}
                       />
                     );

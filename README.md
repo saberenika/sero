@@ -1,6 +1,6 @@
-# GPTHero
+# sero
 
-GPTHero is an open-source AI detector and writing workspace that runs on your own computer.
+sero (formerly GPTHero) is an open-source AI detector and writing workspace that runs on your own computer.
 It tells you if a text is human, AI or a mix, and it shows the sentences behind the result.
 It also checks a text for copied passages and for invented sources, and it gives writing feedback
 from a local language model.
@@ -9,7 +9,8 @@ from a local language model.
 - Benchmark: AUROC 0.958 on 11,315 texts (5,442 human, 5,873 AI from 20 models).
 - High-confidence AI verdicts on human texts: 0.9%.
 - Local version: no account, no upload to a cloud service, no API key.
-- Hosted version: the same app at https://gpthero.app, with Sign in with publik. See "Hosted version" below.
+- Hosted version: the same app with Sign in with publik. See "Hosted version" below.
+- Design: the interface follows the cobalt design system (cobalt.tools, imputnet/cobalt), unofficial and unaffiliated. One typeface (IBM Plex Mono), paper and ink, hairlines instead of shadows, light and dark themes. The sero mark is our own; cobalt's double chevron is not used.
 
 ## What works
 
@@ -23,7 +24,7 @@ Each line below was run with real input on 2026-12-13.
 | Grammar | `/grammar-check`, `/grammar-check/editor` | Harper rules in the browser plus the local model; Accept and Dismiss per issue. |
 | AI vocabulary | `/ai-vocabulary` | Marks 6,435 words and phrases that language models use much more often than people. |
 | Expert feedback | `/expert-feedback`, `/expert-feedback/review`, `/expert-feedback/grade` | Rubric review with scores per criterion and comments tied to sentences. 16 reviewer templates, custom reviewers, batch grading. |
-| Writing replay | `/authorship`, `/authorship/write`, `/writing-report?id=...`, `/replay` | Records typing in the GPTHero editor and plays it back with a typing analysis (heuristic). |
+| Writing replay | `/authorship`, `/authorship/write`, `/writing-report?id=...`, `/replay` | Records typing in the sero editor and plays it back with a typing analysis (heuristic). |
 | Dashboard | `/dashboard`, `/dashboard/scans`, `/dashboard/settings/*` | Full scan with AI, plagiarism and feedback checks in one run; scan history; usage; printable report. |
 | Live detection | `/live-detection` | Transcribes tab audio, microphone or an audio file in the browser (Whisper tiny) and scans the transcript. |
 | AI Vision | `/ai-vision` | Share of AI text in a sample of public Bluesky and Hacker News posts (sampler is off by default). |
@@ -143,7 +144,8 @@ Test on 8 texts (2 runs each, 2026-12-19):
 | Next.js, React, Tailwind CSS, Tiptap, d3, Recharts, lucide, clsx, citation-js | web app | MIT or ISC (see each package) |
 | Transformers.js (`@huggingface/transformers`) | runs Whisper in the browser | Apache-2.0 |
 | FastAPI, Starlette, Pydantic, Uvicorn, PyTorch, Transformers, scikit-learn, NumPy, pypdf, python-docx, textstat, rapidfuzz, ddgs, trafilatura, httpx, websockets | engine | MIT, BSD or Apache-2.0 (see each package) |
-| Inter, JetBrains Mono | fonts | SIL Open Font License 1.1 |
+| IBM Plex Mono | font | SIL Open Font License 1.1 |
+| cobalt design system | interface system | credit to the cobalt team (imput); unofficial, unaffiliated |
 
 Data sources (public APIs, no key): Crossref, OpenAlex, arXiv, DataCite, Open Library, Wikipedia,
 Bluesky (public Jetstream feed) and the Hacker News API. Their terms apply to the data they return.

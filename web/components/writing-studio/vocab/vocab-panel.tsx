@@ -12,10 +12,10 @@ export const VOCAB_MIN_CHARS = 250;
 
 /** Band colors: highlight fill, chip background, chip text. */
 export const BAND_STYLE: Record<VocabBand, { fill: string; line: string; chip: string; text: string }> = {
-  "Very high": { fill: "rgba(89,132,239,.34)", line: "#3F63C9", chip: "#D6E0FB", text: "#22408F" },
-  High: { fill: "rgba(89,132,239,.22)", line: "#5984EF", chip: "#E3EAFC", text: "#2F4FA8" },
+  "Very high": { fill: "rgba(89,132,239,.34)", line: "#3F63C9", chip: "var(--color-blue-100)", text: "#22408F" },
+  High: { fill: "rgba(89,132,239,.22)", line: "var(--color-blue-500)", chip: "#E3EAFC", text: "#2F4FA8" },
   Moderate: { fill: "rgba(89,132,239,.12)", line: "#A9BEF5", chip: "#EEF2FD", text: "#4A5C8C" },
-  Low: { fill: "rgba(150,150,150,.10)", line: "#C9C9C9", chip: "#F1F1F1", text: "#727172" },
+  Low: { fill: "rgba(150,150,150,.10)", line: "var(--c-line)", chip: "var(--c-popup)", text: "var(--c-muted)" },
 };
 const BANDS: VocabBand[] = ["Very high", "High", "Moderate", "Low"];
 
@@ -214,7 +214,7 @@ export function VocabPanel({
 
       {status === "missing" ? (
         <p className="rounded-lg border border-dashed border-line bg-sand/60 px-4 py-3 text-[14px] leading-6 text-muted">
-          The AI vocabulary check is not installed. Start the GPTHero engine with the writing-studio package.
+          The AI vocabulary check is not installed. Start the sero engine with the writing-studio package.
         </p>
       ) : null}
       {status === "error" ? (

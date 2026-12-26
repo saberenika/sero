@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
 
-// Open-source projects that GPTHero is built on, set as plain grey wordmarks
+// Open-source projects that sero is built on, set as plain grey wordmarks
 // (no third-party logos). Each slot swaps to its second name every few seconds.
 const SLOTS: [string, string][] = [
   ["Vanguard", "ModernBERT"],

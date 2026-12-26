@@ -1,4 +1,4 @@
-// The publik store of the hosted version: GPTHero has no database, so each browser keeps its own record in a cookie.
+// The publik store of the hosted version: sero has no database, so each browser keeps its own record in a cookie.
 //
 //   gpthero_uid     the anonymous user ID: a random UUID and an HMAC of it ("<uuid>.<mac>"), so nobody can forge one.
 //   gpthero_publik  the PublikUser record (it holds the person's publik key), encrypted with AES-256-GCM:

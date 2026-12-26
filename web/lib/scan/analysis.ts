@@ -4,9 +4,9 @@
 import type { DetectResult, DetectSentence, DocClass } from "./types";
 
 export const CLASS_COLOR: Record<DocClass, string> = {
-  ai: "#E5B92F",
-  mixed: "#685DAE",
-  human: "#38966D",
+  ai: "var(--c-orange)",
+  mixed: "var(--c-purple)",
+  human: "var(--c-green)",
 };
 
 export const CLASS_WORD: Record<DocClass, string> = {
@@ -38,8 +38,8 @@ export function sentenceImpact(s: DetectSentence, index: number): SentenceImpact
   return { index, side: "none", level: 0 };
 }
 
-export const AI_SHADES = ["transparent", "#FDEFD5", "#FBE3B4", "#F0C05C"] as const;
-export const HUMAN_SHADES = ["transparent", "#D0E6DE", "#A5DFBE", "#83CFA0"] as const;
+export const AI_SHADES = ["transparent", "var(--color-ai-impact-light)", "var(--color-ai-impact-medium)", "var(--color-ai-impact-dark)"] as const;
+export const HUMAN_SHADES = ["transparent", "var(--color-human-impact-light)", "var(--color-human-impact-medium)", "var(--color-human-impact-dark)"] as const;
 
 export function shadeFor(imp: SentenceImpact): string {
   if (imp.side === "ai") return AI_SHADES[imp.level];
@@ -148,8 +148,8 @@ export function impactSegments(result: DetectResult) {
           : x.imp.side === "human"
             ? HUMAN_SHADES[x.imp.level]
             : x.p >= 0.5
-              ? "#FCF7E8"
-              : "#E9F3EF",
+              ? "var(--color-ai-75)"
+              : "var(--color-human-75)",
     })),
     marker: aiWords / total,
   };

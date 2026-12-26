@@ -302,7 +302,7 @@ export function StudioEditor({
 
 /** Styles for the editor content (scoped by the .ws-editor class). */
 export const EDITOR_CSS = `
-.ws-editor .ProseMirror{outline:none;min-height:100%;font-size:15px;line-height:28px;color:#3B3A3B;caret-color:#141414}
+.ws-editor .ProseMirror{outline:none;min-height:100%;font-size:15px;line-height:28px;color:var(--c-ink);caret-color:#141414}
 .ws-editor .ProseMirror p{margin:0 0 16px}
 .ws-editor .ProseMirror h1{font-size:26px;line-height:32px;font-weight:600;margin:8px 0 16px}
 .ws-editor .ProseMirror h2{font-size:20px;line-height:28px;font-weight:600;margin:8px 0 12px}
@@ -310,9 +310,9 @@ export const EDITOR_CSS = `
 .ws-editor .ProseMirror ul{list-style:disc;padding-left:24px;margin:0 0 16px}
 .ws-editor .ProseMirror ol{list-style:decimal;padding-left:24px;margin:0 0 16px}
 .ws-editor .ProseMirror li p{margin:0 0 4px}
-.ws-editor .ProseMirror blockquote{border-left:3px solid #DCDCDC;padding-left:12px;color:#727172}
-.ws-editor .ProseMirror a{color:#1954E9;text-decoration:underline}
-.ws-editor .ProseMirror .ws-empty::before{content:attr(data-placeholder);color:#9CA3AF;pointer-events:none;float:left;height:0}
+.ws-editor .ProseMirror blockquote{border-left:3px solid var(--c-line);padding-left:12px;color:var(--c-muted)}
+.ws-editor .ProseMirror a{color:var(--color-blue-500);text-decoration:underline}
+.ws-editor .ProseMirror .ws-empty::before{content:attr(data-placeholder);color:var(--c-muted);pointer-events:none;float:left;height:0}
 .ws-editor .ProseMirror [data-ws-layer]{transition:background-color .15s, box-shadow .15s}
 ${LAYERS.map(
   (l) =>

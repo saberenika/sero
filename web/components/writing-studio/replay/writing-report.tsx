@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { Activity, Check, ChevronRight, Link2, Loader2, MessageSquareText, PenLine, ScanSearch, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { GPTHeroMark } from "@/components/site/wordmark";
+import { SeroMark } from "@/components/site/wordmark";
 import { DetectorRingIcon } from "@/components/scan/icons";
 import { detect, errorMessage } from "@/lib/scan/engine";
 import { startScan } from "@/lib/scan/store";
@@ -42,10 +42,10 @@ export function WritingReport({ rec, shared = false }: { rec: ReplayRecord; shar
 
   return (
     <div className="flex h-dvh flex-col bg-sand" data-writing-report={rec.id}>
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-[#FBFAF8] px-4 sm:px-6">
+      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-[var(--c-surface)] px-4 sm:px-6">
         <Link href={shared ? "/authorship" : "/replay"} className="flex items-center gap-2 rounded-md p-1 text-[14px] font-medium text-ink hover:bg-black/5">
-          <GPTHeroMark className="size-6" />
-          <span className="max-sm:hidden">GPTHero Writing Report</span>
+          <SeroMark className="size-6" />
+          <span className="max-sm:hidden">sero Writing Report</span>
         </Link>
         <ChevronRight className="size-4 text-muted" />
         <h1 className="min-w-0 flex-1 truncate text-[14px] text-ink">{rec.title || "Untitled Document"}</h1>
@@ -111,7 +111,7 @@ export function WritingReport({ rec, shared = false }: { rec: ReplayRecord; shar
             <ReplayPlayer ref={player} rec={rec} a={a} className="min-h-0 flex-1" />
           ) : (
             <div className="flex flex-1 items-center justify-center rounded-xl bg-white p-10 text-center text-[14px] text-muted shadow-depth1">
-              This replay has no edits yet. Write in the GPTHero editor and the log fills up as you type.
+              This replay has no edits yet. Write in the sero editor and the log fills up as you type.
             </div>
           )}
         </section>
@@ -253,7 +253,7 @@ function sessionRows(rec: ReplayRecord) {
   return [...m.values()];
 }
 
-/** AI scan of the current text with the GPTHero detector (on demand). */
+/** AI scan of the current text with the sero detector (on demand). */
 function AiScanCard({ text, title }: { text: string; title: string }) {
   const router = useRouter();
   const [state, setState] = useState<{ status: "idle" | "running" | "done" | "error"; result?: DetectResult; error?: string }>({ status: "idle" });
@@ -262,7 +262,7 @@ function AiScanCard({ text, title }: { text: string; title: string }) {
   const r = state.result?.document;
   return (
     <div className="flex flex-col gap-4" data-ai-scan>
-      <p className="text-[13px] leading-5 text-muted">{isHostedClient() ? "Scan the current text of this document with the GPTHero AI detector, through the publik API." : "Scan the current text of this document with the GPTHero AI detector. The scan runs on this computer."}</p>
+      <p className="text-[13px] leading-5 text-muted">{isHostedClient() ? "Scan the current text of this document with the sero AI detector, through the publik API." : "Scan the current text of this document with the sero AI detector. The scan runs on this computer."}</p>
       {r ? (
         <div className="rounded-xl border border-line p-4">
           <p className="text-[13px] text-muted">AI probability</p>

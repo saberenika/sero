@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 const STEPS = [
   {
     n: "01",
-    title: "Add your text to the GPTHero checker",
+    title: "Add your text to the sero checker",
     text: "Paste the text or upload a file. Then click the check button to look for matching text.",
     media: <StepPasteMockup />,
   },
@@ -77,23 +77,23 @@ const TOOLS = [
 const FAQ = [
   {
     q: "What does a plagiarism checker do?",
-    a: "A plagiarism checker compares a text with other texts. GPTHero searches the web, an online encyclopedia and research abstracts for phrases from your text. Then it aligns your text with each page it finds and marks the passages that are the same.",
+    a: "A plagiarism checker compares a text with other texts. sero searches the web, an online encyclopedia and research abstracts for phrases from your text. Then it aligns your text with each page it finds and marks the passages that are the same.",
   },
   {
-    q: "How accurate is the GPTHero plagiarism checker?",
-    a: "GPTHero marks a passage only when the words in your text and the words in the source are the same or almost the same. It finds copied text well. It finds close paraphrases less often, and it cannot see pages that a web search does not return, such as private documents or paid journals.",
+    q: "How accurate is the sero plagiarism checker?",
+    a: "sero marks a passage only when the words in your text and the words in the source are the same or almost the same. It finds copied text well. It finds close paraphrases less often, and it cannot see pages that a web search does not return, such as private documents or paid journals.",
   },
   {
     q: "Is the plagiarism checker free?",
-    a: (isHosted() ? "The search itself is free: the checker uses free public search and free public indexes. In this hosted version, you sign in with publik to use it." : "Yes. GPTHero is open source and runs on your own computer or server. The checker uses free public search and free public indexes. It does not need an account or an API key."),
+    a: (isHosted() ? "The search itself is free: the checker uses free public search and free public indexes. In this hosted version, you sign in with publik to use it." : "Yes. sero is open source and runs on your own computer or server. The checker uses free public search and free public indexes. It does not need an account or an API key."),
   },
   {
     q: "How do I check a text for plagiarism?",
     a: "Paste your text in the box above or upload a file, then click \"Check for plagiarism\". The check reads the matching pages, so it can take up to a minute. The result shows the score, the matched passages and the sources.",
   },
   {
-    q: "Which sources does GPTHero compare my text with?",
-    a: "GPTHero compares your text with public web pages, encyclopedia articles and research paper abstracts. Each source card shows the page title, the address and the matched words.",
+    q: "Which sources does sero compare my text with?",
+    a: "sero compares your text with public web pages, encyclopedia articles and research paper abstracts. Each source card shows the page title, the address and the matched words.",
   },
   {
     q: "Is text from an AI tool plagiarism?",
@@ -112,7 +112,7 @@ const FAQ = [
 export default function Page() {
   return (
     <>
-      <section className="bg-[linear-gradient(180deg,#FBF7F5_0%,#E4EBFB_100%)]">
+      <section className="bg-[linear-gradient(180deg,var(--c-surface)_0%,#E4EBFB_100%)]">
         <div className="mx-auto grid max-w-[1180px] grid-cols-1 items-center gap-10 px-5 pb-16 pt-12 md:px-8 lg:min-h-[670px] lg:grid-cols-[1fr_524px] lg:gap-16 lg:pb-[76px] lg:pt-[124px]">
           <div className="max-w-[480px] lg:pl-[24px]">
             <h1 className="text-[34px] font-semibold leading-[44px] tracking-[-0.5px] text-strong md:text-[36px] md:leading-[48px]">
@@ -120,7 +120,7 @@ export default function Page() {
               <br className="hidden md:block" /> Checker
             </h1>
             <p className="mt-6 text-[15px] leading-6 text-ink md:mt-8 md:text-[16px]">
-              Find copied text in seconds. The free GPTHero checker compares essays, reports and articles with sources
+              Find copied text in seconds. The free sero checker compares essays, reports and articles with sources
               online, marks each matching passage, and shows a clear similarity score with links to the sources.
             </p>
           </div>
@@ -128,7 +128,7 @@ export default function Page() {
         </div>
       </section>
 
-      <section className="bg-[#FBF7F5]">
+      <section className="bg-[var(--c-surface)]">
         <div className="mx-auto max-w-[1440px] px-5 py-16 md:px-16 lg:py-[88px]">
           <h2 className="text-[24px] font-medium leading-8 text-strong md:text-[26px]">How does the plagiarism check work?</h2>
           <div className="mt-12 grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-[132px] md:gap-y-12">
@@ -160,7 +160,7 @@ export default function Page() {
               work without clear credit to the source, with or without that person&rsquo;s consent.&rdquo;
             </p>
             <p className="mt-4">
-              The GPTHero plagiarism checker shows how much of your text is original, which passages also appear online,
+              The sero plagiarism checker shows how much of your text is original, which passages also appear online,
               and on which pages they appear.
             </p>
           </div>
@@ -182,7 +182,7 @@ export default function Page() {
         </div>
       </section>
 
-      <section className="bg-[#FBF7F5] px-5 md:px-8">
+      <section className="bg-[var(--c-surface)] px-5 md:px-8">
         <div className="mx-auto max-w-[1100px] divide-y divide-line">
           <FeatureRow
             reverse
@@ -219,10 +219,10 @@ export default function Page() {
         </div>
       </section>
 
-      <div className="border-t border-line bg-[#FBF7F5]">
+      <div className="border-t border-line bg-[var(--c-surface)]">
         <FaqBlock
           title="Plagiarism checker FAQ"
-          lead="Answers about how the GPTHero plagiarism checker works and how to read the result."
+          lead="Answers about how the sero plagiarism checker works and how to read the result."
           items={FAQ}
         />
       </div>

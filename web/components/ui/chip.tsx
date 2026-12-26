@@ -5,12 +5,12 @@ export type ChipTone = "ai" | "human" | "mixed" | "neutral";
 
 const tones: Record<ChipTone, string> = {
   ai: "bg-ai-75",
-  human: "bg-green-75",
+  human: "bg-human-75",
   mixed: "bg-mixed-75",
-  neutral: "bg-gray-50 ring-1 ring-inset ring-gray-75",
+  neutral: "bg-sand",
 };
 
-/** Example chip: 28px, radius 8px, 14px text; hover opacity .8; blue focus ring. */
+/** Example chip, cobalt control recipe: 11px corner, hairline ring, quiet fill, hover/active fill values. */
 export function Chip({
   tone = "neutral",
   className,
@@ -20,7 +20,7 @@ export function Chip({
     <button
       type="button"
       className={cn(
-        "inline-flex h-7 items-center rounded-lg px-2 text-[14px] leading-5 text-ink transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:shadow-[0_0_0_1px_#fff,0_0_0_3px_#3b82f6] disabled:opacity-50",
+        "inline-flex h-8 items-center rounded-[11px] px-[13px] text-label-md text-ink ring-1 ring-inset ring-[var(--c-stroke)] transition-transform duration-150 active:scale-[0.97] hover:brightness-[0.97] focus-ring disabled:pointer-events-none disabled:opacity-50",
         tones[tone],
         className,
       )}

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BarChart3, BookOpen, Code2, FolderOpen, HelpCircle, MessageSquare, MoreHorizontal, Plus, Settings, Sparkles, Mail } from "lucide-react";
-import { GPTHeroMark } from "@/components/site/wordmark";
+import { SeroMark } from "@/components/site/wordmark";
 import { cn } from "@/lib/cn";
 import { useDashboard } from "./context";
 import { BUG_REPORT_URL } from "@/components/site/nav";
@@ -68,20 +68,20 @@ export function Sidebar() {
         aria-hidden={!railOpen}
         inert={!railOpen}
         className={cn(
-          "z-40 h-svh shrink-0 overflow-hidden bg-white/40 shadow-[inset_-1px_0_0_0_#e9e9e9] transition-[width] duration-300 ease-in-out",
+          "z-40 h-svh shrink-0 overflow-hidden bg-white/40 shadow-[inset_-1px_0_0_0_var(--c-elevated)] transition-[width] duration-300 ease-in-out",
           "max-sm:fixed max-sm:left-0 max-sm:top-0 max-sm:bg-paper sm:sticky sm:top-0",
           railOpen ? "w-[72px]" : "w-0",
         )}
       >
         <div className="flex h-full w-[72px] flex-col items-center gap-1 overflow-y-auto py-1 scrollbar-none sm:gap-2">
-          <Link href="/" aria-label="GPTHero home" className="flex h-16 w-[72px] items-center justify-center">
+          <Link href="/" aria-label="sero home" className="flex h-16 w-[72px] items-center justify-center">
             <span className="flex rounded-[20px] p-3 transition-colors hover:bg-black/5">
-              <GPTHeroMark className="size-8" />
+              <SeroMark className="size-8" />
             </span>
           </Link>
           <div className="flex w-[60px] flex-col items-center gap-1 rounded-[32px] bg-sand px-[2px] py-3 sm:gap-2">
             <Link href="/dashboard" data-testid="sidebar-new-scan-button" onClick={close} className="group flex w-[72px] flex-col items-center gap-2 py-2 text-center focus-ring rounded-xl">
-              <span className="flex size-8 items-center justify-center rounded-full bg-[linear-gradient(225deg,#70b396,#5984ef,#928ac5)] text-white shadow-depth2 transition-shadow group-hover:shadow-depth3">
+              <span className="flex size-8 items-center justify-center rounded-full bg-[linear-gradient(225deg,#70b396,var(--color-blue-500),#928ac5)] text-white shadow-depth2 transition-shadow group-hover:shadow-depth3">
                 <Plus className="size-4" strokeWidth={2.25} />
               </span>
               <span className={cn("text-[11px] leading-4 text-ink group-hover:font-semibold", isNew && "font-semibold")}>New Scan</span>

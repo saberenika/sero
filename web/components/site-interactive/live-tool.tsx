@@ -3,14 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
 import { ArrowRight, Mic, MonitorUp, FileAudio, Square, LineChart as LineIcon, Loader2 } from "lucide-react";
-import { GPTHeroMark } from "@/components/site/wordmark";
+import { SeroMark } from "@/components/site/wordmark";
 import { RingGauge } from "@/components/ui/ring-gauge";
 import { cn } from "@/lib/cn";
 import { LiveSession, MIN_CHARS, SCAN_EVERY, initialState, type LiveState, type LiveSource } from "@/lib/site-interactive/live-session";
 import type { DocClass } from "@/lib/scan/types";
 import { isHostedClient } from "@/lib/publik/client";
 
-const COLORS: Record<DocClass, string> = { human: "#38966d", mixed: "#685dae", ai: "#e5b92f" };
+const COLORS: Record<DocClass, string> = { human: "var(--c-green)", mixed: "var(--c-purple)", ai: "var(--c-orange)" };
 const LABEL: Record<DocClass, string> = { human: "human", mixed: "mixed", ai: "AI" };
 
 function mmss(s: number) {
@@ -75,7 +75,7 @@ export function LiveTool() {
   return (
     <div id="live-tool" className="scroll-mt-20 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_8px_30px_rgba(0,0,0,.08)]">
       <div className="flex items-center gap-3 border-b border-gray-75 px-5 py-3">
-        <GPTHeroMark className="size-6" />
+        <SeroMark className="size-6" />
         <input
           aria-label="Session title"
           value={title}
@@ -146,13 +146,13 @@ export function LiveTool() {
         </div>
         <aside className="bg-sand/50 p-6">
           <div className="flex items-center gap-4">
-            <RingGauge value={doc ? Math.max(p!.ai, p!.mixed, p!.human) : 0} color={cls ? COLORS[cls] : "#bcbcbc"} size={80} stroke={5}>
+            <RingGauge value={doc ? Math.max(p!.ai, p!.mixed, p!.human) : 0} color={cls ? COLORS[cls] : "var(--c-input)"} size={80} stroke={5}>
               <span className="text-[13px] text-ink">{cls ? LABEL[cls] : "..."}</span>
             </RingGauge>
             <div className="text-[13px] leading-5 text-ink" data-testid="verdict">
               {doc ? (
                 <>
-                  GPTHero is <b>{doc.confidence === "high" ? "highly confident" : doc.confidence === "moderate" ? "fairly confident" : "unsure"}</b> this text is{" "}
+                  sero is <b>{doc.confidence === "high" ? "highly confident" : doc.confidence === "moderate" ? "fairly confident" : "unsure"}</b> this text is{" "}
                   {cls === "mixed" ? "partly AI" : cls === "ai" ? "AI generated" : "human"}.
                 </>
               ) : (
@@ -163,7 +163,7 @@ export function LiveTool() {
           <p className="mt-5 text-xs text-muted">Chance this entire transcript is...</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {(["ai", "mixed", "human"] as DocClass[]).map((k) => (
-              <span key={k} className="rounded-full px-3 py-1 text-xs ring-1 ring-inset" style={{ color: k === cls ? "#111" : "#727172", boxShadow: `inset 0 0 0 ${k === cls ? 2 : 1}px ${COLORS[k]}` }}>
+              <span key={k} className="rounded-full px-3 py-1 text-xs ring-1 ring-inset" style={{ color: k === cls ? "#111" : "var(--c-muted)", boxShadow: `inset 0 0 0 ${k === cls ? 2 : 1}px ${COLORS[k]}` }}>
                 {LABEL[k]} {p ? Math.round(p[k] * 100) : 0}%
               </span>
             ))}
@@ -175,12 +175,12 @@ export function LiveTool() {
             <div className="mt-3 h-[170px]" data-testid="chart">
               <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={120}>
                 <AreaChart data={s.points} margin={{ top: 6, right: 8, bottom: 0, left: -18 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#dcdcdc" vertical={false} />
-                  <XAxis dataKey="t" type="number" domain={[0, (m: number) => Math.max(60, m)]} tickFormatter={mmss} tick={{ fontSize: 10, fill: "#727172" }} tickLine={false} axisLine={false} />
-                  <YAxis domain={[0, 100]} ticks={[0, 50, 100]} tickFormatter={(v) => `${v}%`} tick={{ fontSize: 10, fill: "#727172" }} tickLine={false} axisLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--c-line)" vertical={false} />
+                  <XAxis dataKey="t" type="number" domain={[0, (m: number) => Math.max(60, m)]} tickFormatter={mmss} tick={{ fontSize: 10, fill: "var(--c-muted)" }} tickLine={false} axisLine={false} />
+                  <YAxis domain={[0, 100]} ticks={[0, 50, 100]} tickFormatter={(v) => `${v}%`} tick={{ fontSize: 10, fill: "var(--c-muted)" }} tickLine={false} axisLine={false} />
                   <Tooltip formatter={(v) => [`${v}%`, "AI probability"]} labelFormatter={(l) => mmss(Number(l))} />
-                  <ReferenceLine y={50} stroke="#e5b92f" strokeOpacity={0.3} />
-                  <Area type="linear" dataKey="ai" stroke="#3b3a3b" strokeWidth={1.5} fill="#e5b92f" fillOpacity={0.18} dot={{ r: 3, fill: "#e5b92f", stroke: "#3b3a3b" }} isAnimationActive={false} />
+                  <ReferenceLine y={50} stroke="var(--c-orange)" strokeOpacity={0.3} />
+                  <Area type="linear" dataKey="ai" stroke="var(--c-ink)" strokeWidth={1.5} fill="var(--c-orange)" fillOpacity={0.18} dot={{ r: 3, fill: "var(--c-orange)", stroke: "var(--c-ink)" }} isAnimationActive={false} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -219,7 +219,7 @@ function Picker({ onPick, fileRef, error }: { onPick: (s: LiveSource, f?: File) 
           }}
         />
         <p className="mt-3 px-1 text-xs leading-5 text-muted">
-          The speech model (about 40 MB) downloads once from Hugging Face, and its runtime from the jsDelivr CDN. {isHostedClient() ? "Your audio stays in this browser: the browser turns speech into text, and only the transcript goes to GPTHero's detector through publik." : "Your audio stays on this computer: the browser turns speech into text, and only the transcript goes to your local GPTHero engine."}
+          The speech model (about 40 MB) downloads once from Hugging Face, and its runtime from the jsDelivr CDN. {isHostedClient() ? "Your audio stays in this browser: the browser turns speech into text, and only the transcript goes to sero's detector through publik." : "Your audio stays on this computer: the browser turns speech into text, and only the transcript goes to your local sero engine."}
         </p>
       </div>
       {error && <p className="mt-3 text-sm text-red-500" role="alert">{error}</p>}

@@ -73,19 +73,19 @@ export interface ResultViewProps {
 const NO_TABS: ResultTab[] = [];
 
 /** Words that the humanizer changed from the previous version (document pane, during a humanizer run). */
-const DIFF_COLOR = "#DFEEFF";
+const DIFF_COLOR = "color-mix(in srgb, var(--c-blue) 22%, var(--c-surface))";
 
 const LEGENDS: Record<string, { color: string; label: string; underline?: boolean }[]> = {
   ai: [
-    { color: "#F0C05C", label: "Likely AI" },
-    { color: "#FDEFD5", label: "Weak AI signal" },
+    { color: "var(--color-ai-impact-dark)", label: "Likely AI" },
+    { color: "var(--color-ai-impact-light)", label: "Weak AI signal" },
   ],
   human: [
-    { color: "#83CFA0", label: "Strongly human" },
-    { color: "#D0E6DE", label: "Likely human" },
+    { color: "var(--color-human-impact-dark)", label: "Strongly human" },
+    { color: "var(--color-human-impact-light)", label: "Likely human" },
   ],
-  vocab: [{ color: "#D6E0FB", label: "AI-typical word" }],
-  plagiarism: [{ color: "#E06E5C", label: "Matched an online source", underline: true }],
+  vocab: [{ color: "var(--color-blue-100)", label: "AI-typical word" }],
+  plagiarism: [{ color: "var(--c-medium-red)", label: "Matched an online source", underline: true }],
 };
 
 /**
@@ -177,7 +177,7 @@ export function ResultView({
         scrollToMark(hit.id);
         setTimeout(() => setFlashId((f) => (f === hit.id ? null : f)), 1600);
       } else {
-        setTempMark({ start, end, color: "#D6E0FB", id: "focus" });
+        setTempMark({ start, end, color: "var(--color-blue-100)", id: "focus" });
         scrollToMark("focus");
         setTimeout(() => setTempMark(null), 2500);
       }
@@ -236,7 +236,7 @@ export function ResultView({
     tab === "ai"
       ? shownMarks.some((m) => m.id?.startsWith("v-"))
         ? "vocab"
-        : shownMarks.some((m) => m.color && ["#83CFA0", "#A5DFBE", "#D0E6DE"].includes(m.color))
+        : shownMarks.some((m) => m.color && ["var(--color-human-impact-dark)", "var(--color-human-impact-medium)", "var(--color-human-impact-light)"].includes(m.color))
           ? "human"
           : "ai"
       : tab;

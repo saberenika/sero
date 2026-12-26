@@ -176,7 +176,7 @@ export function ReviewPanel({ active }: { active: boolean }) {
           {quick.length ? (
             <div className="flex flex-wrap gap-1.5">
               {quick.map((t) => (
-                <button key={t.id} type="button" onClick={() => setReviewer(t)} className="h-8 rounded-full bg-[#E1E7F8] px-3 text-[13px] text-ink hover:bg-[#d4ddf5]">
+                <button key={t.id} type="button" onClick={() => setReviewer(t)} className="h-8 rounded-full bg-[#E1E7F8] px-3 text-[13px] text-ink hover:bg-[var(--color-blue-100)]">
                   {t.name}
                 </button>
               ))}

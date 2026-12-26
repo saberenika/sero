@@ -23,7 +23,7 @@ const BANDS = [
   { band: "Very high", rule: "8 times or more", text: "Strong tells. Models reach for these far more often than people do.", tone: "#FBEFC4", ink: "#7A5B00" },
   { band: "High", rule: "4 to 8 times", text: "Common in model output. One or two are normal; many in a row stand out.", tone: "#FCF5DC", ink: "#8A6A08" },
   { band: "Moderate", rule: "2.5 to 4 times", text: "Slightly more common in AI text. Worth a look in a short piece.", tone: "#F6F3EA", ink: "#6B5F3A" },
-  { band: "Low", rule: "Under 2.5 times", text: "On open lists of AI-typical words, but weak in our data. Hidden by default.", tone: "#F1F1F1", ink: "#727172" },
+  { band: "Low", rule: "Under 2.5 times", text: "On open lists of AI-typical words, but weak in our data. Hidden by default.", tone: "var(--c-popup)", ink: "var(--c-muted)" },
 ];
 
 const STEPS = [
@@ -35,7 +35,7 @@ const STEPS = [
 const FAQ = [
   {
     q: "What is AI vocabulary?",
-    a: "Words and phrases that language models use much more often than people, for example \"delve\", \"tapestry\" or \"plays a pivotal role\". GPTHero measured them on its own benchmark of AI and human texts and added four open lists.",
+    a: "Words and phrases that language models use much more often than people, for example \"delve\", \"tapestry\" or \"plays a pivotal role\". sero measured them on its own benchmark of AI and human texts and added four open lists.",
   },
   {
     q: "Does a match mean that the text was written by AI?",
@@ -43,11 +43,11 @@ const FAQ = [
   },
   {
     q: "How is \"x times more likely\" computed?",
-    a: "For each phrase, GPTHero counts the share of AI documents that contain it and the share of human documents that contain it, and divides the two (with +1 smoothing). The word list uses 5,880 AI texts from 20 models and 5,442 human texts across 14 domains (11,322 texts). The detector benchmark on the research page leaves out 7 AI answers under 40 words, which are refusals or failed calls, so it has 11,315 texts.",
+    a: "For each phrase, sero counts the share of AI documents that contain it and the share of human documents that contain it, and divides the two (with +1 smoothing). The word list uses 5,880 AI texts from 20 models and 5,442 human texts across 14 domains (11,322 texts). The detector benchmark on the research page leaves out 7 AI answers under 40 words, which are refusals or failed calls, so it has 11,315 texts.",
   },
   {
     q: "Where do the alternatives come from?",
-    a: "From a language model that runs on the GPTHero server (Ollama). It reads the sentence around the match and suggests replacements in five styles. Your text does not leave the computer.",
+    a: "From a language model that runs on the sero server (Ollama). It reads the sentence around the match and suggests replacements in five styles. Your text does not leave the computer.",
   },
   {
     q: "Why do some entries say \"Not in our data\"?",
@@ -66,7 +66,7 @@ export default function AiVocabularyPage() {
           <div className="max-w-[560px]">
             <h1 className="text-[32px] font-semibold leading-[1.15] tracking-[-1px] text-gray-600 sm:text-[36px]">AI Vocabulary Checker</h1>
             <p className="mt-6 max-w-[440px] text-body-md text-muted">
-              Some words show up far more often in AI text than in human writing. GPTHero finds them in your draft, shows how strong each one is and
+              Some words show up far more often in AI text than in human writing. sero finds them in your draft, shows how strong each one is and
               suggests plain replacements.
             </p>
             <dl className="mt-8 flex items-stretch">
@@ -154,7 +154,7 @@ export default function AiVocabularyPage() {
         <div className="container-page py-16 md:py-20">
           <h2 className="text-[24px] font-medium leading-8 text-ink md:text-[28px]">Where the list comes from</h2>
           <p className="mt-3 max-w-[720px] text-body-md text-muted">
-            GPTHero counted every word and phrase of one to three words in its benchmark and kept those that appear in AI text across many models,
+            sero counted every word and phrase of one to three words in its benchmark and kept those that appear in AI text across many models,
             topics and prompts. Open lists from other projects fill the gaps. Each source keeps its license.
           </p>
           <div className="mt-8">

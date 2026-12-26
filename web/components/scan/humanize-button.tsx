@@ -24,12 +24,12 @@ export function startHumanize({ text, scanId, originalScan }: HumanizeTarget) {
 
 /** Said before a run of a long text starts. */
 function partsLine(parts: number): string {
-  return `This long text runs in ${parts} parts, so it uses more publik credit.`;
+  return `this long text runs in ${parts} parts, so it uses more publik credit.`;
 }
 
 /**
- * Glow + pulse that draws the eye: 3 gold pulses (2 s each), then a static gold glow. The pulse also stops after
- * the first hover. With reduced motion only the static glow shows.
+ * Quiet blue ring pulse (cobalt: blue only signals focus, progress or a ready action; no gold glows).
+ * Three 2 s pulses, then the static ring of hz-glow. The pulse stops after the first hover.
  */
 function usePulse() {
   const [calm, setCalm] = useState(false);
@@ -40,7 +40,7 @@ function usePulse() {
 }
 
 /**
- * "Humanize this text": shown right below the AI rating when the result is AI or mixed.
+ * "humanize this text": shown right below the AI rating when the result is AI or mixed.
  * The button starts a live humanizer run (lib/scan/humanizer-run.ts, docs/humanizer-steps.md): one engine step
  * per request (POST humanizer/step), each new version shows in the document pane. While the run exists, the live
  * panel replaces the button. At the end, "Scan this version" gives the selected version a normal scan at /scan.
@@ -55,10 +55,10 @@ export function HumanizeButton(props: HumanizeTarget) {
   if (parts === null) {
     const words = humanizerWords(props.text);
     return (
-      <p className="rounded-xl bg-ai-75 px-4 py-3 text-[14px] leading-5 text-ink" data-testid="humanize-too-long">
-        <span className="font-semibold">This text is too long to humanize.</span> The humanizer takes up to{" "}
+      <p className="rounded-[11px] bg-sand px-4 py-3 text-body-md text-ink ring-1 ring-inset ring-[var(--c-stroke)]" data-testid="humanize-too-long">
+        <span className="font-medium">this text is too long to humanize.</span> the humanizer takes up to{" "}
         {HUMANIZER_MAX_WORDS.toLocaleString("en-US")} words at a time, and this text has {words.toLocaleString("en-US")} with no place
-        to cut it. Scan one part of it, then humanize that part.
+        to cut it. scan one part of it, then humanize that part.
       </p>
     );
   }
@@ -71,15 +71,15 @@ export function HumanizeButton(props: HumanizeTarget) {
         onClick={() => startHumanize(props)}
         onMouseEnter={pulse.onMouseEnter}
         className={cn(
-          "inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ink px-5 text-[15px] font-medium text-gray-50 transition-colors hover:bg-gray-600 focus-ring",
+          "inline-flex h-10 items-center justify-center gap-[6px] whitespace-nowrap rounded-[11px] bg-ink px-[15px] text-button text-white transition-[transform,opacity] duration-150 hover:opacity-85 active:scale-[0.98] focus-ring",
           pulse.className,
         )}
       >
-        <Wand2 className="size-4 text-ai-400" strokeWidth={1.75} aria-hidden />
-        Humanize this text
+        <Wand2 className="size-[18px]" strokeWidth={1.5} aria-hidden />
+        humanize this text
       </button>
       {parts > 1 ? (
-        <p className="mt-2 text-[13px] leading-5 text-muted" data-testid="humanize-parts-note">
+        <p className="mt-2 text-body-sm text-muted" data-testid="humanize-parts-note">
           {partsLine(parts)}
         </p>
       ) : null}
@@ -88,8 +88,8 @@ export function HumanizeButton(props: HumanizeTarget) {
 }
 
 const DOCK_LINE: Record<"ai" | "mixed", string> = {
-  ai: "We found AI writing in this text. Rewrite it to read like you.",
-  mixed: "Parts of this text read as AI. Rewrite them to read like you.",
+  ai: "we found AI writing in this text. rewrite it to read like you.",
+  mixed: "parts of this text read as AI. rewrite them to read like you.",
 };
 
 /**
@@ -121,22 +121,22 @@ export function HumanizeDock({ cls, onStart, ...target }: HumanizeTarget & { cls
       <div className={cn("min-h-0", !opened && "overflow-hidden")}>
         <div className="mx-auto w-full max-w-[720px] px-6 pb-1 pt-4 sm:px-8 sm:pt-5">
           {collapsed ? (
-            <div className="inline-flex animate-dock-in items-center gap-1 rounded-full bg-ai-75 p-1 pl-1 hz-glow">
+            <div className="inline-flex animate-dock-in items-center gap-1 rounded-[11px] bg-sand p-1 ring-1 ring-inset ring-[var(--c-stroke)] hz-glow">
               <button
                 type="button"
                 data-testid="humanize-dock-start"
                 onClick={start}
-                className="inline-flex h-8 items-center gap-2 rounded-full px-3 text-[14px] font-semibold text-ink hover:bg-ai-100 focus-ring"
+                className="inline-flex h-8 items-center gap-[6px] rounded-[9px] px-[10px] text-label-md text-ink hover:bg-sand-dark focus-ring"
               >
-                <Wand2 className="size-4 text-ai-700" strokeWidth={1.75} aria-hidden />
-                Humanize this text
+                <Wand2 className="size-4" strokeWidth={1.5} aria-hidden />
+                humanize this text
               </button>
               <button
                 type="button"
                 aria-label="Show the humanize dock"
                 aria-expanded={false}
                 onClick={() => setCollapsed(false)}
-                className="flex size-8 items-center justify-center rounded-full text-ai-700 hover:bg-ai-100 focus-ring"
+                className="flex size-8 items-center justify-center rounded-[9px] text-muted hover:bg-sand-dark hover:text-ink focus-ring"
               >
                 <ChevronDown className="size-4" aria-hidden />
               </button>
@@ -146,24 +146,24 @@ export function HumanizeDock({ cls, onStart, ...target }: HumanizeTarget & { cls
               <div
                 onMouseEnter={pulse.onMouseEnter}
                 style={{ ["--hz-scale" as string]: "1.012" }}
-                className={cn("flex items-center gap-2 rounded-2xl bg-[linear-gradient(100deg,var(--color-ai-100),#fff_75%)] p-2 sm:gap-3 sm:p-3", pulse.className)}
+                className={cn("flex items-center gap-2 rounded-[18px] bg-sand p-2 ring-1 ring-inset ring-[var(--c-stroke)] sm:gap-3 sm:p-3", pulse.className)}
               >
                 <button
                   type="button"
                   data-testid="humanize-dock-start"
                   onClick={start}
-                  className="group flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 text-left focus-ring sm:gap-4"
+                  className="group flex min-w-0 flex-1 items-center gap-3 rounded-[11px] p-1 text-left focus-ring sm:gap-4"
                 >
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-ink text-ai-400 sm:size-14">
-                    <Wand2 className="size-5 sm:size-6" strokeWidth={1.75} aria-hidden />
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-[11px] bg-ink text-white sm:size-12">
+                    <Wand2 className="size-5" strokeWidth={1.5} aria-hidden />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[18px] font-semibold leading-6 text-ink sm:text-[22px] sm:leading-7">Humanize this text</span>
-                    <span className="mt-0.5 block text-[13px] leading-5 text-ink/70 sm:text-[14px]">{DOCK_LINE[cls]}</span>
-                    {parts > 1 ? <span className="block text-[13px] leading-5 text-ink/70 sm:text-[14px]">{partsLine(parts)}</span> : null}
+                    <span className="block text-title-lg text-ink">humanize this text</span>
+                    <span className="mt-0.5 block text-body-sm text-muted">{DOCK_LINE[cls]}</span>
+                    {parts > 1 ? <span className="block text-body-sm text-muted">{partsLine(parts)}</span> : null}
                   </span>
-                  <span className="hidden h-10 shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 text-[14px] font-medium text-gray-50 transition-colors group-hover:bg-gray-600 md:inline-flex">
-                    Start <ArrowRight className="size-4" aria-hidden />
+                  <span className="hidden h-9 shrink-0 items-center gap-[6px] rounded-[11px] bg-ink px-[13px] text-button text-white group-hover:opacity-85 md:inline-flex">
+                    start <ArrowRight className="size-4" strokeWidth={1.5} aria-hidden />
                   </span>
                 </button>
                 <button
@@ -171,9 +171,9 @@ export function HumanizeDock({ cls, onStart, ...target }: HumanizeTarget & { cls
                   aria-label="Hide the humanize dock"
                   aria-expanded
                   onClick={() => setCollapsed(true)}
-                  className="flex size-9 shrink-0 items-center justify-center self-start rounded-full text-ink/60 hover:bg-black/5 hover:text-ink focus-ring"
+                  className="flex size-9 shrink-0 items-center justify-center self-start rounded-[11px] text-muted hover:bg-sand-dark hover:text-ink focus-ring"
                 >
-                  <ChevronUp className="size-5" aria-hidden />
+                  <ChevronUp className="size-5" strokeWidth={1.5} aria-hidden />
                 </button>
               </div>
             </div>

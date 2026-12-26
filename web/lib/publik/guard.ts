@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { sessionFrom, withCookies, type PublikSession } from "./cookie-store";
 import { ensureUser, keyFor, trackActive } from "./server";
 
-export const SIGN_IN_MESSAGE = "Sign in with publik to use GPTHero.";
+export const SIGN_IN_MESSAGE = "Sign in with publik to use sero.";
 const CLAIMED_RECHECK_MS = 10 * 60_000;
 
 export function signInRequired(session?: PublikSession): Response {

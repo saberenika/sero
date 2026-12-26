@@ -9,14 +9,14 @@ import { isHostedClient } from "@/lib/publik/client";
 
 export const KIND_STYLE: Record<Annotation["kind"], { label: string; color: string; bg: string; fill: string; icon: typeof ThumbsUp }> = {
   strength: { label: "Strength", color: "#2E7D55", bg: "#E3F1E8", fill: "rgba(56,150,109,.16)", icon: ThumbsUp },
-  issue: { label: "Issue", color: "#B4482F", bg: "#FBE7E3", fill: "rgba(224,110,92,.16)", icon: TriangleAlert },
+  issue: { label: "Issue", color: "#B4482F", bg: "var(--color-red-50)", fill: "rgba(224,110,92,.16)", icon: TriangleAlert },
   suggestion: { label: "Suggestion", color: "#3F63C9", bg: "#E3EAFC", fill: "rgba(89,132,239,.16)", icon: Lightbulb },
 };
 
 function scoreColor(ratio: number) {
-  if (ratio >= 0.7) return "#38966D";
-  if (ratio >= 0.5) return "#E5B92F";
-  return "#E06E5C";
+  if (ratio >= 0.7) return "var(--c-green)";
+  if (ratio >= 0.5) return "var(--c-orange)";
+  return "var(--c-medium-red)";
 }
 
 /** Score ring: the overall review score on the reviewer's scale. */
@@ -97,7 +97,7 @@ export function ReviewResultView({
               <li key={c.id} className="px-4 py-3" data-criterion={c.id}>
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-[14px] font-medium text-ink">{c.name}</span>
-                  <span className="text-[14px] font-semibold tabular-nums" style={{ color: c.score == null ? "#727172" : scoreColor(ratio) }}>
+                  <span className="text-[14px] font-semibold tabular-nums" style={{ color: c.score == null ? "var(--c-muted)" : scoreColor(ratio) }}>
                     {c.score == null ? "–" : c.score}
                     <span className="font-normal text-muted">/{c.max}</span>
                   </span>
@@ -133,7 +133,7 @@ export function ReviewResultView({
             ))}
           </ul>
         ) : (
-          <p className="text-[13px] text-muted">The reviewer did not quote any passage that GPTHero could find in the text.</p>
+          <p className="text-[13px] text-muted">The reviewer did not quote any passage that sero could find in the text.</p>
         )}
       </section>
 

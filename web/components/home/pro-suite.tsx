@@ -41,7 +41,7 @@ function AdvancedMock() {
       </div>
       <div className="absolute right-[7%] top-[36px] w-[42%] rounded-xl bg-white p-4 shadow-depth3">
         <div className="flex h-2 gap-[2px] overflow-hidden rounded-full">
-          {["#E5B92F", "#E9C94F", "#ECCD69", "#F1DB93", "#2A2A2A", "#BBDBCD", "#98C8B3", "#38966D"].map((c, i) => (
+          {["var(--c-orange)", "var(--color-ai-400)", "var(--color-ai-300)", "var(--color-ai-200)", "var(--c-ink)", "var(--color-human-200)", "var(--color-human-300)", "var(--c-green)"].map((c, i) => (
             <span key={i} className={cn("h-full flex-1", i === 4 && "max-w-[3px]")} style={{ background: c }} />
           ))}
         </div>
@@ -146,8 +146,8 @@ function ReplayMock() {
       <div className="absolute right-[7%] top-[60px] w-[30%] rounded-xl bg-white p-4 text-center shadow-depth3">
         <p className="text-[11px] font-medium text-ink">Typing pattern</p>
         <svg viewBox="0 0 100 56" className="mx-auto mt-2 w-[120px]" aria-hidden>
-          <path d="M8 50 A42 42 0 0 1 92 50" fill="none" stroke="#E9E9E9" strokeWidth="8" strokeLinecap="round" />
-          <path d="M8 50 A42 42 0 0 1 80 22" fill="none" stroke="#38966D" strokeWidth="8" strokeLinecap="round" />
+          <path d="M8 50 A42 42 0 0 1 92 50" fill="none" stroke="var(--c-elevated)" strokeWidth="8" strokeLinecap="round" />
+          <path d="M8 50 A42 42 0 0 1 80 22" fill="none" stroke="var(--c-green)" strokeWidth="8" strokeLinecap="round" />
         </svg>
         <p className="text-[18px] font-semibold text-ink">72% natural</p>
         <p className="text-[10px] text-muted">heuristic, not a verdict</p>
@@ -169,8 +169,8 @@ function SourcesMock() {
         <div className="flex items-center gap-4">
           <div className="relative size-14">
             <svg viewBox="0 0 36 36" className="size-14 -rotate-90" aria-hidden>
-              <circle cx="18" cy="18" r="15" fill="none" stroke="#E9E9E9" strokeWidth="4" />
-              <circle cx="18" cy="18" r="15" fill="none" stroke="#38966D" strokeWidth="4" strokeDasharray={`${0.75 * 94.2} 94.2`} />
+              <circle cx="18" cy="18" r="15" fill="none" stroke="var(--c-elevated)" strokeWidth="4" />
+              <circle cx="18" cy="18" r="15" fill="none" stroke="var(--c-green)" strokeWidth="4" strokeDasharray={`${0.75 * 94.2} 94.2`} />
             </svg>
             <span className="absolute inset-0 flex items-center justify-center text-[12px] font-semibold">3/4</span>
           </div>
@@ -258,7 +258,7 @@ export function ProSuite() {
   const active = PANELS.find((p) => p.key === tab)!;
   return (
     <section className="container-page py-16 md:py-20">
-      <h2 className="text-center text-headline text-ink md:text-display">Go further with the full GPTHero toolkit</h2>
+      <h2 className="text-center text-headline text-ink md:text-display">Go further with the full sero toolkit</h2>
       <div className="mx-auto mt-8 hidden w-[938px] max-w-full overflow-hidden rounded-2xl shadow-depth2 lg:block 2xl:w-[1096px]">
         <Tabs size="sm" ariaLabel="Toolkit features" value={tab} onChange={setTab} items={PANELS.map((p) => ({ key: p.key, label: p.label, icon: p.icon }))} />
         <Panel p={active} />

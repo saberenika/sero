@@ -14,7 +14,7 @@ This guide tells package agents and people how to run, change and extend the app
 | Tailwind CSS | 4.3.5 | CSS-first config in `web/app/globals.css` (`@theme`), no `tailwind.config` file |
 | pnpm | 12.x | config in `web/pnpm-workspace.yaml` (`allowBuilds`) |
 | ESLint | 10 + eslint-config-next 16.5.1 | flat config `web/eslint.config.mjs` |
-| Fonts | Inter (variable), JetBrains Mono 400/500 | self-hosted with `next/font/local`, files in `web/app/fonts/` (OFL licenses next to them) |
+| Fonts | IBM Plex Mono 400, 400 italic, 500 | self-hosted with `next/font/local`, files in `web/app/fonts/` (OFL licenses next to them) |
 | Icons | lucide-react | |
 | Engine | FastAPI + Vanguard detector | `engine/`, port 8787 |
 | Local LLM | Ollama | port 11434, models `qwen2.5:7b` and `qwen2.5:3b` |
@@ -157,7 +157,7 @@ There are no accounts. "Log in", "Sign up" and "Get started" go to `/dashboard`.
 
 ## 7. Design tokens
 
-All tokens come from `the design notes` and live in `web/app/globals.css` (`@theme`).
+All tokens follow the cobalt design system (see the design kit) and live in `web/app/globals.css` (`@theme` plus the `--c-*` values on `:root` / `[data-theme="dark"]`). The theme flips through `data-theme="light" | "dark"` on `<html>`; `components/site/theme-toggle.tsx` switches it and saves `localStorage["theme"]`.
 Use the Tailwind classes. Do not write hex colors when a token exists.
 
 | Group | Classes (examples) |

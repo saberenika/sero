@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Download, FileText, Loader2, Plus, Sparkles, Upload, X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { GPTHeroMark } from "@/components/site/wordmark";
+import { SeroMark } from "@/components/site/wordmark";
 import { extract, errorMessage } from "@/lib/scan/engine";
 import { getReviewer, runReview, studioError } from "@/lib/writing-studio/api";
 import { handoff, takeHandoff } from "@/lib/writing-studio/draft";
@@ -140,9 +140,9 @@ export function GradePapers({ initialReviewerId }: { initialReviewerId?: string 
 
   return (
     <div className="flex min-h-dvh flex-col bg-sand">
-      <header className="flex h-16 shrink-0 items-center gap-3 border-b border-line bg-[#FBFAF8] px-4 sm:px-6">
+      <header className="flex h-16 shrink-0 items-center gap-3 border-b border-line bg-[var(--c-surface)] px-4 sm:px-6">
         <Link href="/expert-feedback" aria-label="Back to Expert Feedback" className="rounded-md p-1 hover:bg-black/5 focus-ring">
-          <GPTHeroMark className="size-6" />
+          <SeroMark className="size-6" />
         </Link>
         <span className="text-muted">›</span>
         <h1 className="text-[16px] font-medium text-ink">Grade papers</h1>
@@ -238,7 +238,7 @@ export function GradePapers({ initialReviewerId }: { initialReviewerId?: string 
                 <button
                   type="button"
                   onClick={() => fileRef.current?.click()}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full bg-blue-100 px-3.5 text-[12px] font-medium text-blue-500 hover:bg-[#c5d4fa]"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full bg-blue-100 px-3.5 text-[12px] font-medium text-blue-500 hover:bg-[var(--color-blue-200)]"
                 >
                   <Upload className="size-3.5" /> Upload files
                 </button>

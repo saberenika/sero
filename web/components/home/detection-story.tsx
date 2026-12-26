@@ -76,7 +76,7 @@ const STEPS = [
     title: "Draw the line",
     body: [
       "Everything left of the boundary counts as human, everything right as AI. Drag the line and watch the two kinds of error trade places.",
-      "GPTHero places its line so that wrongly flagging a person stays rare, even if that means missing some AI text.",
+      "sero places its line so that wrongly flagging a person stays rare, even if that means missing some AI text.",
     ],
   },
 ];
@@ -122,15 +122,15 @@ function Visual({ step, boundary, setBoundary, dots }: { step: number; boundary:
       </defs>
       <rect width={W} height={H} fill="url(#story-grid)" />
       <g style={{ opacity: step ? 1 : 0, transition: "opacity 500ms ease" }}>
-        <path d={`${curvePath(MEAN.human)} L${W - 40},${BASE} L40,${BASE} Z`} fill="#E9F3EF" opacity="0.8" />
-        <path d={`${curvePath(MEAN.ai)} L${W - 40},${BASE} L40,${BASE} Z`} fill="#FCF7E8" opacity="0.8" />
-        <path d={curvePath(MEAN.human)} fill="none" stroke="#38966D" strokeWidth="4" />
-        <path d={curvePath(MEAN.ai)} fill="none" stroke="#E5B92F" strokeWidth="4" />
-        <line x1="30" x2={W - 30} y1={BASE} y2={BASE} stroke="#DCDCDC" strokeWidth="2" />
-        <text x={toX(MEAN.human)} y={BASE + 42} textAnchor="middle" fill="#38966D" fontSize="24" fontWeight="600">
+        <path d={`${curvePath(MEAN.human)} L${W - 40},${BASE} L40,${BASE} Z`} fill="var(--color-human-75)" opacity="0.8" />
+        <path d={`${curvePath(MEAN.ai)} L${W - 40},${BASE} L40,${BASE} Z`} fill="var(--color-ai-75)" opacity="0.8" />
+        <path d={curvePath(MEAN.human)} fill="none" stroke="var(--c-green)" strokeWidth="4" />
+        <path d={curvePath(MEAN.ai)} fill="none" stroke="var(--c-orange)" strokeWidth="4" />
+        <line x1="30" x2={W - 30} y1={BASE} y2={BASE} stroke="var(--c-line)" strokeWidth="2" />
+        <text x={toX(MEAN.human)} y={BASE + 42} textAnchor="middle" fill="var(--c-green)" fontSize="24" fontWeight="600">
           Human
         </text>
-        <text x={toX(MEAN.ai)} y={BASE + 42} textAnchor="middle" fill="#E5B92F" fontSize="24" fontWeight="600">
+        <text x={toX(MEAN.ai)} y={BASE + 42} textAnchor="middle" fill="var(--c-orange)" fontSize="24" fontWeight="600">
           AI
         </text>
       </g>
@@ -140,7 +140,7 @@ function Visual({ step, boundary, setBoundary, dots }: { step: number; boundary:
           <circle
             key={i}
             r="9"
-            fill={d.kind === "human" ? "#38966D" : "#E5B92F"}
+            fill={d.kind === "human" ? "var(--c-green)" : "var(--c-orange)"}
             opacity="0.85"
             style={{ transform: `translate(${p.x}px, ${p.y}px)`, transition: `transform 650ms cubic-bezier(.4,0,.2,1) ${(i % 12) * 12}ms` }}
           />
@@ -148,14 +148,14 @@ function Visual({ step, boundary, setBoundary, dots }: { step: number; boundary:
       })}
       {step === 2 ? (
         <g>
-          <line x1={toX(boundary)} x2={toX(boundary)} y1="40" y2={BASE} stroke="#3B3A3B" strokeWidth="3" />
+          <line x1={toX(boundary)} x2={toX(boundary)} y1="40" y2={BASE} stroke="var(--c-ink)" strokeWidth="3" />
           <g transform={`translate(${toX(boundary)}, 26)`}>
-            <rect x="-30" y="-16" width="60" height="32" rx="16" fill="#fff" stroke="#DCDCDC" />
-            <path d="M-12 -6 L-18 0 L-12 6 M12 -6 L18 0 L12 6" stroke="#3B3A3B" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-            <text x="-44" y="7" textAnchor="end" fill="#38966D" fontSize="20" fontWeight="600">
+            <rect x="-30" y="-16" width="60" height="32" rx="16" fill="#fff" stroke="var(--c-line)" />
+            <path d="M-12 -6 L-18 0 L-12 6 M12 -6 L18 0 L12 6" stroke="var(--c-ink)" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+            <text x="-44" y="7" textAnchor="end" fill="var(--c-green)" fontSize="20" fontWeight="600">
               Human ←
             </text>
-            <text x="44" y="7" fill="#E5B92F" fontSize="20" fontWeight="600">
+            <text x="44" y="7" fill="var(--c-orange)" fontSize="20" fontWeight="600">
               → AI
             </text>
           </g>
@@ -287,7 +287,7 @@ export function DetectionStory() {
           How AI detection works
         </h2>
         <p className="max-w-[580px] text-body-lg text-muted md:text-body-xl">
-          The ideas behind the GPTHero detector in three steps, from raw writing samples to the line that separates human from AI.
+          The ideas behind the sero detector in three steps, from raw writing samples to the line that separates human from AI.
         </p>
       </div>
 

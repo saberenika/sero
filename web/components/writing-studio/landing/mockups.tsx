@@ -136,8 +136,8 @@ function MiniSuggestion({ kind, color, before, after, rest }: { kind: string; co
 export function AcceptStepMockup() {
   return (
     <div className="flex h-[150px] flex-col gap-2 overflow-hidden rounded-lg bg-sand-dark p-3" aria-hidden>
-      <MiniSuggestion kind="Spelling" color="#E06E5C" before="recieve" after="receive" rest="the results by Friday." />
-      <MiniSuggestion kind="Clarity" color="#5984EF" before="in order to" after="to" rest="finish the report on time." />
+      <MiniSuggestion kind="Spelling" color="var(--c-medium-red)" before="recieve" after="receive" rest="the results by Friday." />
+      <MiniSuggestion kind="Clarity" color="var(--color-blue-500)" before="in order to" after="to" rest="finish the report on time." />
     </div>
   );
 }

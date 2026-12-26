@@ -101,7 +101,7 @@ export function TryReviewCard() {
               data-pick={t.id}
               className={cn(
                 "h-8 rounded-full border px-3 text-[13px] transition-colors",
-                pick === t.id ? "border-blue-500 bg-blue-50 text-blue-600 ring-1 ring-blue-500" : "border-blue-100 bg-[#E1E7F8] text-blue-600 hover:bg-[#d4ddf5]",
+                pick === t.id ? "border-blue-500 bg-blue-50 text-blue-600 ring-1 ring-blue-500" : "border-blue-100 bg-[#E1E7F8] text-blue-600 hover:bg-[var(--color-blue-100)]",
               )}
             >
               {t.name}
@@ -318,7 +318,7 @@ function SingleMockup() {
           <div>
             <p className="font-semibold">Analyst Intern</p>
             <p className="text-muted">City Transit Office · 2022</p>
-            <p className="mt-1 rounded bg-[#FBE7E3] px-1">Helped with various projects and tasks.</p>
+            <p className="mt-1 rounded bg-[var(--color-red-50)] px-1">Helped with various projects and tasks.</p>
           </div>
         </div>
       </div>
@@ -340,7 +340,7 @@ function SingleMockup() {
           </p>
           <p className="mt-1 text-[10px] leading-4 text-muted">Strong numbers in the first role. The internship bullet has no result yet.</p>
           <p className="mt-2 rounded-md bg-human-50 px-2 py-1 text-[10px] text-ink">Cut order errors by 30%…</p>
-          <p className="mt-1 rounded-md bg-[#FBE7E3] px-2 py-1 text-[10px] text-ink">Helped with various projects…</p>
+          <p className="mt-1 rounded-md bg-[var(--color-red-50)] px-2 py-1 text-[10px] text-ink">Helped with various projects…</p>
         </div>
         <div className="flex justify-between rounded-xl bg-white p-3 text-[11px] font-medium text-ink shadow-depth3">
           Relevance <span>4/5</span>
@@ -380,7 +380,7 @@ function MultiMockup() {
                 <td key={i}>
                   <span className="inline-flex gap-0.5">
                     {Array.from({ length: 6 }, (_, k) => (
-                      <span key={k} className="h-1.5 w-3 rounded-full" style={{ background: k < v ? (v >= 4 ? "#38966D" : v >= 3 ? "#E5B92F" : "#E06E5C") : "#EEE" }} />
+                      <span key={k} className="h-1.5 w-3 rounded-full" style={{ background: k < v ? (v >= 4 ? "var(--c-green)" : v >= 3 ? "var(--c-orange)" : "var(--c-medium-red)") : "#EEE" }} />
                     ))}
                   </span>
                 </td>

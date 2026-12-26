@@ -1,22 +1,19 @@
 import localFont from "next/font/local";
 
-// Open fonts (SIL OFL 1.1), self-hosted. Licenses: app/fonts/LICENSE-*.txt.
-export const inter = localFont({
+// cobalt design system: one typeface for everything (IBM Plex Mono, SIL OFL 1.1, self-hosted).
+// Weights 400, 400 italic and 500 only. Licenses: app/fonts/LICENSE-*.txt.
+export const plexMono = localFont({
   src: [
-    { path: "./fonts/inter-latin-wght-normal.woff2", weight: "100 900", style: "normal" },
+    { path: "./fonts/ibm-plex-mono-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/ibm-plex-mono-latin-400-italic.woff2", weight: "400", style: "italic" },
+    { path: "./fonts/ibm-plex-mono-latin-500-normal.woff2", weight: "500", style: "normal" },
   ],
-  variable: "--font-inter",
+  variable: "--font-plex",
   display: "swap",
-  fallback: ["Arial", "sans-serif"],
-  adjustFontFallback: "Arial",
+  fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
+  adjustFontFallback: false,
 });
 
-export const jetbrainsMono = localFont({
-  src: [
-    { path: "./fonts/jetbrains-mono-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/jetbrains-mono-latin-500-normal.woff2", weight: "500", style: "normal" },
-  ],
-  variable: "--font-jetbrains",
-  display: "swap",
-  fallback: ["ui-monospace", "Menlo", "monospace"],
-});
+// Old export names stay so existing imports keep working; every one of them now resolves to IBM Plex Mono.
+export const inter = plexMono;
+export const jetbrainsMono = plexMono;

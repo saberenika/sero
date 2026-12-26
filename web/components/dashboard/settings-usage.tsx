@@ -21,9 +21,9 @@ function Switch<T extends string>({ value, onChange, items, label }: { value: T;
 }
 
 const SEG = [
-  { key: "ai", label: "AI generated", color: "#E5B92F" },
-  { key: "mixed", label: "Mixed", color: "#685DAE" },
-  { key: "human", label: "Human", color: "#38966D" },
+  { key: "ai", label: "AI generated", color: "var(--c-orange)" },
+  { key: "mixed", label: "Mixed", color: "var(--c-purple)" },
+  { key: "human", label: "Human", color: "var(--c-green)" },
 ] as const;
 
 function Donut({ comp }: { comp: Usage["composition"] }) {
@@ -37,7 +37,7 @@ function Donut({ comp }: { comp: Usage["composition"] }) {
   }, []);
   return (
     <svg viewBox="0 0 140 140" className="size-[140px] -rotate-90" role="img" aria-label="AI scan composition">
-      <circle cx="70" cy="70" r={r} fill="none" stroke="#E9E9E9" strokeWidth="16" />
+      <circle cx="70" cy="70" r={r} fill="none" stroke="var(--c-elevated)" strokeWidth="16" />
       {SEG.map((s, i) => {
         const len = total ? (comp[s.key] / total) * c : 0;
         return <circle key={s.key} cx="70" cy="70" r={r} fill="none" stroke={s.color} strokeWidth="16" strokeDasharray={`${len} ${c - len}`} strokeDashoffset={-offsets[i]} />;
@@ -80,7 +80,7 @@ export function UsageSettings() {
             <p className="mt-1 text-[22px] font-semibold text-ink" data-testid="scans-count">{data?.scans ?? 0}</p>
           </div>
         </div>
-        <p className="mt-3 text-[12px] text-muted">{isHostedClient() ? "These numbers count the scans saved in the dashboard. publik bills each scan to your publik balance." : "These numbers count the scans saved in the dashboard on this computer. GPTHero has no word limit."}</p>
+        <p className="mt-3 text-[12px] text-muted">{isHostedClient() ? "These numbers count the scans saved in the dashboard. publik bills each scan to your publik balance." : "These numbers count the scans saved in the dashboard on this computer. sero has no word limit."}</p>
       </SettingsCard>
 
       <SectionTitle className="mt-12">Scan results</SectionTitle>

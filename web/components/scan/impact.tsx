@@ -25,8 +25,8 @@ export function ImpactBar({ result, className }: { result: DetectResult; classNa
 
 /** 3 dots, filled count = impact level. */
 export function IntensityDots({ level, side }: { level: number; side: "ai" | "human" | "none" }) {
-  const fill = side === "human" ? "#38966D" : "#E5B92F";
-  const light = side === "human" ? "#DBECE5" : "#FAF2DA";
+  const fill = side === "human" ? "var(--c-green)" : "var(--c-orange)";
+  const light = side === "human" ? "var(--color-human-100)" : "var(--color-ai-100)";
   return (
     <span className="flex shrink-0 items-center gap-1" aria-label={`impact ${level} of 3`}>
       {[1, 2, 3].map((i) => (

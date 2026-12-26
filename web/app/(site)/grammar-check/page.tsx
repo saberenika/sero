@@ -33,7 +33,7 @@ const STEPS: ProcessStep[] = [
     title: "Get feedback on what you say",
     text: "A reviewer reads the whole draft and scores it against clear criteria. Each comment points to the sentence it is about, so you know where to start.",
     cta: { label: "Open a review", href: "/expert-feedback" },
-    tone: { bg: "#E6ECFC", ring: "#8DA6EE", text: "#4466C9" },
+    tone: { bg: "#E6ECFC", ring: "var(--color-blue-300)", text: "#4466C9" },
   },
   {
     word: "Clarity",
@@ -47,7 +47,7 @@ const STEPS: ProcessStep[] = [
     title: "Catch every small mistake",
     text: "Rules check spelling, agreement, punctuation and word choice as soon as you paste. A language model then reads each sentence for errors that rules miss.",
     cta: { label: "Try it", href: "/grammar-check/editor" },
-    tone: { bg: "#FBE7E3", ring: "#E79A8C", text: "#A23A26" },
+    tone: { bg: "var(--color-red-50)", ring: "#E79A8C", text: "#A23A26" },
   },
 ];
 
@@ -75,7 +75,7 @@ const HOW = [
 const WHO = [
   {
     icon: <PenLine strokeWidth={1.25} />,
-    tint: "#F4E6C8",
+    tint: "var(--color-ai-100)",
     title: "Students and writers",
     text: "Clean up essays, reports and stories before you hand them in. Learn from each correction.",
   },
@@ -117,11 +117,11 @@ const USES: UseCase[] = [
 const FAQ = [
   {
     q: "Is the grammar check free?",
-    a: "Yes. GPTHero is open source. The rules engine runs in your browser and the language model runs on the same computer as the server, so there is no cost per check.",
+    a: "Yes. sero is open source. The rules engine runs in your browser and the language model runs on the same computer as the server, so there is no cost per check.",
   },
   {
     q: "Where does my text go?",
-    a: (isHosted() ? "The rules engine (Harper) checks the text inside your browser. The second pass sends the text to a language model through the publik API. The text goes to the language model providers that publik uses." : "The rules engine (Harper) checks the text inside your browser. The second pass sends the text to a local Ollama model on the GPTHero server. GPTHero does not send your text to an outside service."),
+    a: (isHosted() ? "The rules engine (Harper) checks the text inside your browser. The second pass sends the text to a language model through the publik API. The text goes to the language model providers that publik uses." : "The rules engine (Harper) checks the text inside your browser. The second pass sends the text to a local Ollama model on the sero server. sero does not send your text to an outside service."),
   },
   {
     q: "What is the difference between the two groups of suggestions?",
@@ -148,7 +148,7 @@ export default function GrammarCheckPage() {
           <div className="max-w-[560px]">
             <h1 className="text-[32px] font-semibold leading-[1.15] tracking-[-1px] text-gray-600 sm:text-[36px]">Free Grammar Check</h1>
             <p className="mt-6 max-w-[430px] text-body-md text-muted">
-              GPTHero checks spelling, grammar and clarity in one pass. You see each change in context and keep only the ones you want.
+              sero checks spelling, grammar and clarity in one pass. You see each change in context and keep only the ones you want.
             </p>
             <dl className="mt-8 flex items-stretch">
               {STATS.map((s, i) => (
@@ -184,7 +184,7 @@ export default function GrammarCheckPage() {
               <br className="max-sm:hidden" /> know what to fix next
             </>
           }
-          text="GPTHero finds the small slips and the bigger problems in one place. Each card says what is wrong, where it is and how to fix it."
+          text="sero finds the small slips and the bigger problems in one place. Each card says what is wrong, where it is and how to fix it."
           cta={{ label: "Try today", href: "/grammar-check/editor" }}
           media={<FeedbackPopoverMockup />}
         />

@@ -23,7 +23,7 @@ export function TypingGauge({ typing, size = 132 }: { typing: TypingScore; size?
     const y1 = cy - r * Math.sin(a1);
     return `M ${x0} ${y0} A ${r} ${r} 0 0 1 ${x1} ${y1}`;
   };
-  const color = s == null ? "#C9C9C9" : s >= 70 ? "#38966D" : s >= 45 ? "#E5B92F" : "#C99A12";
+  const color = s == null ? "var(--c-line)" : s >= 70 ? "var(--c-green)" : s >= 45 ? "var(--c-orange)" : "#C99A12";
   const needle = s == null ? null : (() => {
     const a = Math.PI * (1 - s / 100);
     return { x: cx + r * Math.cos(a), y: cy - r * Math.sin(a) };

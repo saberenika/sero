@@ -87,3 +87,17 @@ def confidence(s, cls):
 def version():
     m = load()
     return f"combiner-{m['fitted']}" if m else None
+
+
+WORD_MIN, WORD_MAX = 40, 450
+
+
+def in_domain(text):
+    """True when the text is the size the trees were fitted on (40 to 450 words, the benchmark range).
+
+    A full report or essay is well outside it: style counts such as sentence length and type-token ratio move with
+    length, and the step thresholds stop meaning what they meant on short texts. Longer texts keep the Vanguard
+    calibration alone, which also keeps the engine off an extrapolation its fit never saw.
+    """
+    words = len(_WORD.findall(text))
+    return WORD_MIN <= words <= WORD_MAX

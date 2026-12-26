@@ -234,7 +234,7 @@ def detect(text, options=None, backend=None, progress=None):
 
     d_logit, n_windows = doc_logit(seg_text, sents, ntok, scorer)
     p_doc = cal.calibrate_doc(d_logit)
-    c_score = combiner.score(text, d_logit)  # None when the combiner is off
+    c_score = combiner.score(text, d_logit) if combiner.in_domain(text) else None  # None when off or out of range
     if c_score is not None:
         p_doc = combiner.calibrate(c_score)
 

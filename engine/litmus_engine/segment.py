@@ -77,12 +77,37 @@ def _split_line(text: str, a: int, b: int):
     return spans
 
 
+def _is_soft_wrap(prev_line, next_line):
+    """A real sentence ends with punctuation; a line broken mid-sentence in a pasted PDF does not.
+
+    Only long lines that stop without . ! ? : ; and are followed by a lowercase word are joined, so headings,
+    list items and poetry keep their own lines.
+    """
+    return (len(prev_line) >= 50 and not re.search(r"[.!?…:;][\"'”’)\]]*\s*$", prev_line)
+            and bool(re.match(r"[\"'“‘(\[]*[a-z0-9]", next_line)))
+
+
 def paragraphs(text: str):
     """Paragraph spans."""
     if re.search(r"\n[ \t]*\n", text):
         parts = [(m.start(), m.end()) for m in re.finditer(r"(?:[^\n]|\n(?![ \t]*\n))+", text)]
     else:
-        parts = [(m.start(), m.end()) for m in re.finditer(r"[^\n]+", text)]
+        # No blank line: normally every line is a paragraph, but a soft-wrapped line continues the one before it.
+        merged, cur_a, cur_b, prev = [], None, None, ""
+        for m in re.finditer(r"[^\n]+", text):
+            line = m.group().strip()
+            a = m.start() + (len(m.group()) - len(m.group().lstrip()))
+            b = m.end() - (len(m.group()) - len(m.group().rstrip()))
+            if cur_a is not None and _is_soft_wrap(prev, line):
+                cur_b = b
+            else:
+                if cur_a is not None:
+                    merged.append((cur_a, cur_b))
+                cur_a, cur_b = a, b
+            prev = line
+        if cur_a is not None:
+            merged.append((cur_a, cur_b))
+        parts = merged
     out = []
     for a, b in parts:
         while a < b and text[a].isspace():
@@ -100,9 +125,16 @@ def sentences(text: str, paras=None):
     out = []
     for p in paras:
         pos = p.start
+        logical = []
         for line in text[p.start:p.end].split("\n"):
             a, b = pos, pos + len(line)
             pos = b + 1
+            stripped = line.strip()
+            if logical and stripped and _is_soft_wrap(text[logical[-1][0]:logical[-1][1]].strip(), stripped):
+                logical[-1] = (logical[-1][0], b)  # a wrapped line: keep the sentence going across the newline
+            elif b > a:
+                logical.append((a, b))
+        for a, b in logical:
             for x, y in _split_line(text, a, b):
                 frag = text[x:y]
                 if out and out[-1].paragraph == p.paragraph and len(_WORD.findall(frag)) == 0:

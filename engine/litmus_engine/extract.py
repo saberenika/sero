@@ -5,6 +5,7 @@ Offsets index into the returned text.
 """
 import io
 import re
+from collections import Counter
 
 from . import segment
 
@@ -32,6 +33,90 @@ def _clean(t):
     t = t.replace("\r\n", "\n").replace("\r", "\n").replace("\x00", "")
     t = re.sub(r"[ \t]+\n", "\n", t)
     return re.sub(r"\n{3,}", "\n\n", t).strip()
+
+
+_PAGE_NUM = re.compile(r"^\s*(?:page\s+)?\d{1,3}(?:\s*(?:of|/)\s*\d{1,3})?\s*$", re.I)
+_TOC_LINE = re.compile(r"^.{1,90}\s+\d{1,3}$")
+_HEADINGISH = re.compile(
+    r"^(?:\d+(?:\.\d+)*\s+\S|(?:table|figure|fig\.|appendix|references?|contents)\b)", re.I)
+_TERMINAL = re.compile(r"[.!?…:][\"'”’)\]]*\s*$")
+
+
+def _letter_spaced(line):
+    """True for a titled line whose letters were kerned apart in the PDF ('U N I V E R S I T Y  O F ...')."""
+    toks = line.split()
+    alpha = [t for t in toks if any(c.isalpha() for c in t)]
+    return len(alpha) >= 6 and sum(1 for t in alpha if len(t) == 1) / len(alpha) >= 0.5
+
+
+def reflow_text(text):
+    """Undo PDF line wrapping before the detector reads it.
+
+    PDF text arrives one visual line per line, so a paragraph of five sentences is five newlines and the segmenter
+    treats every wrapped line as a sentence and every line as a paragraph: a 1,500-word report became 181
+    fragments of 8 to 15 words and the detector's document score fell from about 72% AI to 30%. This joins wrapped
+    lines back into paragraphs, drops page numbers, running headers and letter-spaced titles, and leaves real
+    paragraph breaks (blank lines), headings, table rows and hyphenated words intact.
+    """
+    lines = [re.sub(r"[ \t]+", " ", l.replace("\u00a0", " ")).strip() for l in text.replace("\r\n", "\n").split("\n")]
+    counts = Counter(l for l in lines if l and len(l) <= 90)
+    blocks, cur, prev = [], "", ""
+
+    def flush():
+        nonlocal cur, prev
+        if cur.strip():
+            blocks.append(cur.strip())
+        cur, prev = "", ""
+
+    for line in lines:
+        if not line:
+            flush()
+            continue
+        if _PAGE_NUM.match(line) or _letter_spaced(line):
+            flush()
+            continue
+        # a short line repeated across the document is a running header/footer
+        if (counts[line] >= 2 and len(line) <= 90 and not _TERMINAL.search(line)
+                and not _HEADINGISH.match(line) and not _TOC_LINE.match(line)):
+            flush()
+            continue
+        heading = bool(_HEADINGISH.match(line)) or (
+            len(line) <= 70 and not _TERMINAL.search(line) and line == line.upper() and any(c.isalpha() for c in line))
+        if heading:
+            flush()
+            blocks.append(line)
+            continue
+        if not cur:
+            cur, prev = line, line
+        elif prev.endswith("-") and len(prev) > 1 and prev[-2].isalpha() and line[:1].islower():
+            cur = cur[:-1] + line  # a word broken across lines: "commer-\ncial"
+            prev = line
+        else:
+            cur, prev = cur + " " + line, line
+    flush()
+    return "\n\n".join(b for b in blocks if b.strip())
+
+
+def _remap_pages(old_text, new_text, pages):
+    """Page offsets into the reflowed text, found from each old page's first real line."""
+    starts = []
+    pos = 0
+    for page in pages:
+        chunk = old_text[page["start"]:page["end"]]
+        first = next((re.sub(r"[ \t]+", " ", l).strip() for l in chunk.split("\n") if l.strip()), "")
+        idx = new_text.find(first, pos) if first else -1
+        if idx < 0:
+            idx = pos
+        starts.append(idx)
+        pos = idx
+    out = []
+    for i, page in enumerate(pages):
+        a = starts[i]
+        b = starts[i + 1] if i + 1 < len(pages) else len(new_text)
+        while b > a and new_text[b - 1].isspace():
+            b -= 1
+        out.append({"index": page["index"], "start": a, "end": b})
+    return out
 
 
 def _kind(filename, content_type):
@@ -81,6 +166,9 @@ def extract(data: bytes, filename: str = "", content_type: str = ""):
                 parts.append(t)
                 pos += len(t)
             text = "\n\n".join(parts)
+            reflowed = reflow_text(text)
+            pages = _remap_pages(text, reflowed, pages)
+            text = reflowed
         except ExtractError:
             raise
         except Exception as e:

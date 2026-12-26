@@ -1,7 +1,5 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { Accordion, type FaqItem } from "@/components/ui/accordion";
-import { BUG_REPORT_URL } from "@/components/site/nav";
 
 /** FAQBlock (shared): title and lead on the left, accordion on the right. */
 export function FaqBlock({
@@ -29,12 +27,6 @@ export function FaqBlock({
             {title}
           </h2>
           <p className="mt-6 max-w-[440px] text-body-md text-muted">{lead}</p>
-          <p className="mt-3 text-body-md text-muted">
-            Something broken?{" "}
-            <Link href={BUG_REPORT_URL} className="text-ink underline underline-offset-2 hover:opacity-80">
-              Report a bug.
-            </Link>
-          </p>
         </div>
         <div className="lg:col-span-7">
           <Accordion items={items} />

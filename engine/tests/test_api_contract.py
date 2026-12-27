@@ -94,3 +94,24 @@ def test_batch(client, examples, warm):
     assert res["a"]["ok"] and res["c"]["ok"]
     assert res["b"]["ok"] is False and res["b"]["error"]["code"] == "text_too_short"
     assert [x["index"] for x in j["results"]] == [0, 1, 2]
+
+
+def test_humanizer_step_job(client, examples):
+    """A humanizer step runs as a job and is polled (a step can outlast the tunnel's 100 s limit)."""
+    import time
+
+    text = examples["human"]["text"]
+    r = client.post("/v1/humanizer/jobs", json={"original": text, "text": text, "step": "scan", "round": 1})
+    assert r.status_code == 200, r.text
+    jid = r.json()["job_id"]
+    s = {}
+    for _ in range(180):
+        s = client.get(f"/v1/humanizer/jobs/{jid}").json()
+        if s["status"] != "running":
+            break
+        time.sleep(1)
+    assert s["status"] == "done", s
+    assert s["result"]["step"] == "scan" and "ai_probability" in s["result"]
+    r = client.post("/v1/humanizer/jobs", json={"original": text, "text": text, "step": "nope", "round": 1})
+    assert r.status_code == 400
+    assert client.get("/v1/humanizer/jobs/missing").status_code == 404

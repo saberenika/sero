@@ -149,18 +149,65 @@ export interface HumanizerRun {
   points?: MeaningPoint[];
 }
 
-/** The real step function: one engine request (POST /api/engine/humanizer/step). */
+/** One humanizer step. A step can outlast the tunnel's 100 s request limit (Cloudflare 524): styles, review and
+ *  the scan of a long text all can. So the step is submitted as a job and polled, like a long scan. Engines without
+ *  the job route answer the single request (older builds, the hosted API). */
 export const engineStep: StepFn = async (req, signal) => {
   // A dropped connection (network_error) gets one more try after 3 s: every step is safe to run twice.
   try {
-    return await engineFetch<StepAnswer>("humanizer/step", { json: req, signal });
+    return await stepViaJob(req, signal);
   } catch (e) {
     if ((e as { code?: string }).code !== "network_error" || signal.aborted) throw e;
-    await new Promise((r) => setTimeout(r, 3000));
+    await wait(3000, signal);
     if (signal.aborted) throw e;
-    return engineFetch<StepAnswer>("humanizer/step", { json: req, signal });
+    return stepViaJob(req, signal);
   }
 };
+
+function wait(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) {
+      reject(new DOMException("Aborted", "AbortError"));
+      return;
+    }
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new DOMException("Aborted", "AbortError"));
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+type StepJob = {
+  status: "running" | "done" | "error";
+  poll_after?: number;
+  result?: StepAnswer;
+  error?: { code?: string; message?: string; details?: Record<string, unknown> };
+};
+
+async function stepViaJob(req: StepRequest, signal: AbortSignal): Promise<StepAnswer> {
+  let created: { job_id: string; poll_after?: number };
+  try {
+    created = await engineFetch<{ job_id: string; poll_after?: number }>("humanizer/jobs", { json: req, signal });
+  } catch (e) {
+    if (e instanceof EngineError && (e.status === 404 || e.status === 405)) {
+      return engineFetch<StepAnswer>("humanizer/step", { json: req, signal });
+    }
+    throw e;
+  }
+  for (;;) {
+    await wait(Math.max(400, (created.poll_after ?? 1) * 1000), signal);
+    const st = await engineFetch<StepJob>(`humanizer/jobs/${created.job_id}`, { signal });
+    if (st.status === "done" && st.result) return st.result;
+    if (st.status === "error") {
+      throw new EngineError(500, st.error?.code || "humanizer_failed", st.error?.message || "The humanizer step failed.", st.error?.details);
+    }
+  }
+}
 
 /** Errors that the publik layer already reports with its own notice (sign-in frame, "Get a plan"). */
 export const QUIET_CODES = ["sign_in_required", "insufficient_credit", "publik_unreachable"];

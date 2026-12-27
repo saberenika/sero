@@ -125,6 +125,8 @@ export function AiTab({
 
         <VerdictBlock result={result} />
 
+        <ProbabilityChips result={result} />
+
         {d.class === "ai" || d.class === "mixed" ? (
           <HumanizeButton text={ctx.text} scanId={ctx.scanId} originalScan={{ ai_probability: d.ai_probability, class: d.class }} />
         ) : null}
@@ -137,7 +139,6 @@ export function AiTab({
             sentences likely AI generated
           </p>
         ) : null}
-        <ProbabilityChips result={result} />
       </div>
 
       <div className="flex flex-col gap-5 px-6 py-5">
